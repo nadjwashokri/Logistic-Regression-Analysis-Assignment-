@@ -129,3 +129,4 @@ extras = forest plot, predicted-risk table, abstract, truth-vs-estimate table.
 - 2026-12-21 — Step 3 (Result) completed: report Parts A–D written and rendered.
 - 2026-12-21 — Step 4 (Interpretation) completed: 06_present.R, Part E, abstract, references, members.
 - 2026-12-21 — Step 5 (Publish) completed: GitHub repo (main + publish branches), Posit Connect Cloud static report.
+- 2026-12-21 — Rubric review fixes: labelled all code chunks, clarified risk-difference wording, verified references (DOIs added), added renv.lock, repo made logistic-only (linear/ removed).

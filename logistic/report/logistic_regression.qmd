@@ -89,6 +89,7 @@ gt_std <- function(x) x |>
 # Abstract {.unnumbered}
 
 ```{r}
+#| label: abstract-values
 #| include: false
 ab_int <- row_of(tab_m2, "phys_activity:obesityobese")
 ```
@@ -380,6 +381,7 @@ dat |>
 ```
 
 ```{r}
+#| label: eda-helpers
 #| include: false
 cs  <- function(g, v) tab_cont |> filter(group == g, variable == v)
 pdep <- tab_cross |> filter(depression == "depressed")
@@ -511,6 +513,7 @@ correlations are almost identical (saved in `output/tables/explore_correlations.
 ## A first look at effect modification
 
 ```{r}
+#| label: eda-quintile-props
 #| include: false
 qprop <- dat |>
   group_by(obesity) |>
@@ -737,6 +740,7 @@ tab_cond |>
 ```
 
 ```{r}
+#| label: model2-values
 #| include: false
 c_no  <- tab_cond[1, ]; c_ob <- tab_cond[2, ]
 c_lo  <- tab_cond[3, ]; c_mid <- tab_cond[4, ]; c_hi <- tab_cond[5, ]
@@ -983,6 +987,7 @@ fig("diag_dfbetas")
 ```
 
 ```{r}
+#| label: influence-values
 #| include: false
 r396 <- infl |> filter(id == 396)
 top_ids <- infl_top$id
@@ -1065,6 +1070,7 @@ quantifies.
 # Part E: Results presentation and interpretation
 
 ```{r}
+#| label: present-helpers
 #| include: false
 rk <- function(pa, ob) risk |> filter(phys_activity == pa, obesity == ob)
 rdf <- function(i) risk_diff[i, ]
@@ -1193,8 +1199,8 @@ the same results as absolute risks.
   associated with a drop in the probability of depression of about
   **`r pp(-rdf(4)$rd)` percentage points**
   (from `r pct(rk(2, "not obese")$p)` to `r pct(rk(8, "not obese")$p)`).
-  That is a large difference: roughly 4 in 10 fewer cases for every 10 people
-  who move from inactive to active.
+  That is a large difference: about 4 fewer cases of depression for every 10
+  non-obese workers who move from low to high activity.
 - **Obese workers:** the same change in activity is associated with almost
   no difference (`r sprintf("%+.0f", 100 * rdf(5)$rd)` points; 95% CI
   `r sprintf("%+.0f", 100 * rdf(5)$rd_lo)` to `r sprintf("%+.0f", 100 * rdf(5)$rd_hi)`).
@@ -1471,7 +1477,7 @@ In this simulated sample of 400 working adults:
 ::: {style="padding-left: 2em; text-indent: -2em;"}
 Belsley, D. A., Kuh, E., & Welsch, R. E. (1980). *Regression diagnostics: Identifying influential data and sources of collinearity*. Wiley.
 
-Box, G. E. P., & Tidwell, P. W. (1962). Transformation of the independent variables. *Technometrics, 4*(4), 531–550.
+Box, G. E. P., & Tidwell, P. W. (1962). Transformation of the independent variables. *Technometrics, 4*(4), 531–550. https://doi.org/10.1080/00401706.1962.10490038
 
 Cook, R. D. (1977). Detection of influential observation in linear regression. *Technometrics, 19*(1), 15–18.
 
@@ -1479,35 +1485,35 @@ Fox, J., & Weisberg, S. (2019). *An R companion to applied regression* (3rd ed.)
 
 Gelman, A., & Hill, J. (2007). *Data analysis using regression and multilevel/hierarchical models*. Cambridge University Press.
 
-Hosmer, D. W., & Lemeshow, S. (1980). Goodness of fit tests for the multiple logistic regression model. *Communications in Statistics – Theory and Methods, 9*(10), 1043–1069.
+Hosmer, D. W., & Lemeshow, S. (1980). Goodness of fit tests for the multiple logistic regression model. *Communications in Statistics – Theory and Methods, 9*(10), 1043–1069. https://doi.org/10.1080/03610928008827941
 
 Hosmer, D. W., Lemeshow, S., & Sturdivant, R. X. (2013). *Applied logistic regression* (3rd ed.). Wiley.
 
-Iannone, R., Cheng, J., Schloerke, B., Haughton, S., Hughes, E., Lauer, A., François, R., Seo, J., Brevoort, K., & Roy, O. (2026). *gt: Easily create presentation-ready display tables* (R package version 1.4.0). https://CRAN.R-project.org/package=gt
+Iannone, R., Cheng, J., Schloerke, B., Haughton, S., Hughes, E., Lauer, A., François, R., Seo, J., Brevoort, K., & Roy, O. (2026). *gt: Easily create presentation-ready display tables* (R package version 1.4.0). https://doi.org/10.32614/CRAN.package.gt
 
-Knol, M. J., & VanderWeele, T. J. (2012). Recommendations for presenting analyses of effect modification and interaction. *International Journal of Epidemiology, 41*(2), 514–520.
+Knol, M. J., & VanderWeele, T. J. (2012). Recommendations for presenting analyses of effect modification and interaction. *International Journal of Epidemiology, 41*(2), 514–520. https://doi.org/10.1093/ije/dyr218
 
-Lele, S. R., Keim, J. L., & Solymos, P. (2023). *ResourceSelection: Resource selection (probability) functions for use-availability data* (R package version 0.3-6). https://CRAN.R-project.org/package=ResourceSelection
+Lele, S. R., Keim, J. L., & Solymos, P. (2023). *ResourceSelection: Resource selection (probability) functions for use-availability data* (R package version 0.3-6). https://doi.org/10.32614/CRAN.package.ResourceSelection
 
-Luppino, F. S., de Wit, L. M., Bouvy, P. F., Stijnen, T., Cuijpers, P., Penninx, B. W. J. H., & Zitman, F. G. (2010). Overweight, obesity, and depression: A systematic review and meta-analysis of longitudinal studies. *Archives of General Psychiatry, 67*(3), 220–229.
+Luppino, F. S., de Wit, L. M., Bouvy, P. F., Stijnen, T., Cuijpers, P., Penninx, B. W. J. H., & Zitman, F. G. (2010). Overweight, obesity, and depression: A systematic review and meta-analysis of longitudinal studies. *Archives of General Psychiatry, 67*(3), 220–229. https://doi.org/10.1001/archgenpsychiatry.2010.2
 
-Nagelkerke, N. J. D. (1991). A note on a general definition of the coefficient of determination. *Biometrika, 78*(3), 691–692.
+Nagelkerke, N. J. D. (1991). A note on a general definition of the coefficient of determination. *Biometrika, 78*(3), 691–692. https://doi.org/10.1093/biomet/78.3.691
 
-Peduzzi, P., Concato, J., Kemper, E., Holford, T. R., & Feinstein, A. R. (1996). A simulation study of the number of events per variable in logistic regression analysis. *Journal of Clinical Epidemiology, 49*(12), 1373–1379.
+Peduzzi, P., Concato, J., Kemper, E., Holford, T. R., & Feinstein, A. R. (1996). A simulation study of the number of events per variable in logistic regression analysis. *Journal of Clinical Epidemiology, 49*(12), 1373–1379. https://doi.org/10.1016/S0895-4356(96)00236-3
 
 Pregibon, D. (1981). Logistic regression diagnostics. *The Annals of Statistics, 9*(4), 705–724.
 
 R Core Team. (2026). *R: A language and environment for statistical computing* (Version 4.6.1). R Foundation for Statistical Computing. https://www.R-project.org/
 
-Robin, X., Turck, N., Hainard, A., Tiberti, N., Lisacek, F., Sanchez, J.-C., & Müller, M. (2011). pROC: An open-source package for R and S+ to analyze and compare ROC curves. *BMC Bioinformatics, 12*, 77.
+Robin, X., Turck, N., Hainard, A., Tiberti, N., Lisacek, F., Sanchez, J.-C., & Müller, M. (2011). pROC: An open-source package for R and S+ to analyze and compare ROC curves. *BMC Bioinformatics, 12*, 77. https://doi.org/10.1186/1471-2105-12-77
 
 Schuch, F. B., Vancampfort, D., Firth, J., Rosenbaum, S., Ward, P. B., Silva, E. S., Hallgren, M., Ponce De Leon, A., Dunn, A. L., Deslandes, A. C., Fleck, M. P., Carvalho, A. F., & Stubbs, B. (2018). Physical activity and incident depression: A meta-analysis of prospective cohort studies. *American Journal of Psychiatry, 175*(7), 631–648.
 
-Sjoberg, D. D., Whiting, K., Curry, M., Lavery, J. A., & Larmarange, J. (2021). Reproducible summary tables with the gtsummary package. *The R Journal, 13*(1), 570–580.
+Sjoberg, D. D., Whiting, K., Curry, M., Lavery, J. A., & Larmarange, J. (2021). Reproducible summary tables with the gtsummary package. *The R Journal, 13*(1), 570–580. https://doi.org/10.32614/RJ-2021-053
 
-Tjur, T. (2009). Coefficients of determination in logistic regression models—A new proposal: The coefficient of discrimination. *The American Statistician, 63*(4), 366–372.
+Tjur, T. (2009). Coefficients of determination in logistic regression models—A new proposal: The coefficient of discrimination. *The American Statistician, 63*(4), 366–372. https://doi.org/10.1198/tast.2009.08210
 
-Wickham, H., Averick, M., Bryan, J., Chang, W., McGowan, L. D., François, R., Grolemund, G., Hayes, A., Henry, L., Hester, J., Kuhn, M., Pedersen, T. L., Miller, E., Bache, S. M., Müller, K., Ooms, J., Robinson, D., Seidel, D. P., Spinu, V., … Yutani, H. (2019). Welcome to the tidyverse. *Journal of Open Source Software, 4*(43), 1686.
+Wickham, H., Averick, M., Bryan, J., Chang, W., McGowan, L. D., François, R., Grolemund, G., Hayes, A., Henry, L., Hester, J., Kuhn, M., Pedersen, T. L., Miller, E., Bache, S. M., Müller, K., Ooms, J., Robinson, D., Seidel, D. P., Spinu, V., … Yutani, H. (2019). Welcome to the tidyverse. *Journal of Open Source Software, 4*(43), 1686. https://doi.org/10.21105/joss.01686
 
 World Health Organization. (2017). *Depression and other common mental disorders: Global health estimates*. World Health Organization.
 :::

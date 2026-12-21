@@ -133,7 +133,9 @@ save_fig(p_hist_years + p_hist_pa, "explore_histograms", width = 9, height = 3.8
 box_by <- function(x, group, pal, xlab, ylab) {
   ggplot(dat, aes({{ group }}, {{ x }}, colour = {{ group }})) +
     geom_boxplot(width = 0.45, outlier.shape = NA, linewidth = 0.5) +
-    geom_jitter(width = 0.15, height = 0, alpha = 0.35, size = 1.2) +
+    # seeded jitter: the figure is identical on every render
+    geom_point(position = position_jitter(width = 0.15, height = 0, seed = 2026),
+               alpha = 0.35, size = 1.2) +
     scale_colour_manual(values = pal, guide = "none") +
     labs(x = xlab, y = ylab)
 }

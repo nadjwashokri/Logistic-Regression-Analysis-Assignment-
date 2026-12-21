@@ -27,6 +27,8 @@ data/processed/                cleaned data
 output/figures, output/tables  results (PNG, CSV)
 output/models/                 fitted model objects (.rds)
 report/logistic_regression.qmd Quarto report (renders to HTML)
+renv.lock                      exact R and package versions used
+tools/sync_to_repo.sh          copy this project into the GitHub repo + publish branch
 ```
 
 ## How to reproduce
@@ -43,7 +45,8 @@ cd report && quarto render logistic_regression.qmd
 ```
 Requires Quarto ≥ 1.4, R ≥ 4.6 and the packages `tidyverse`, `janitor`, `broom`,
 `patchwork`, `car`, `ResourceSelection`, `pROC`, `ggrepel`, `scales`,
-`MASS`, `gt`, `gtsummary`, `knitr`.
+`MASS`, `gt`, `gtsummary`, `knitr`. To install the exact versions used
+(R 4.6.1), run `renv::restore()` from this folder; `renv.lock` lists them.
 
 ---
 
