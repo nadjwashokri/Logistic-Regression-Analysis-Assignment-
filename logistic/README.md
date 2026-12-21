@@ -47,6 +47,18 @@ Requires Quarto ≥ 1.4, R ≥ 4.6 and the packages `tidyverse`, `janitor`, `bro
 
 ---
 
+## Published versions
+- **GitHub:** https://github.com/nadjwashokri/Logistic-Regression-Analysis-Assignment- (this project is in `logistic/`)
+- **Report on Posit Connect Cloud:** published as a Static Document from the repo's `publish` branch
+
+To update both after a change:
+```bash
+cd report && quarto render logistic_regression.qmd && cd ..
+bash tools/sync_to_repo.sh
+git -C ../regression-analysis-assignment-repo push origin main publish
+```
+Then click **Republish** on the content page in Connect Cloud.
+
 ## Data generation
 
 ### Variables

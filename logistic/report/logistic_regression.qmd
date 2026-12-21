@@ -83,6 +83,9 @@ gt_std <- function(x) x |>
 | 3 | Dr. Lailatul Nur binti Noor Azmi | 24203200 |
 | 4 | Dr. Nur Ainatun Nadrah binti Mizam | 24203207 |
 
+**Code and data:** all scripts, the simulated data and this report's source are on GitHub at
+<https://github.com/nadjwashokri/Logistic-Regression-Analysis-Assignment-> (folder `logistic/`).
+
 # Abstract {.unnumbered}
 
 ```{r}

@@ -106,10 +106,18 @@ extras = forest plot, predicted-risk table, abstract, truth-vs-estimate table.
   towards truth. Years working fragile (p 0.16 main, ~0.02 without
   influential cases). All 5 true β inside 95% CIs.
 
-## Step 5 — Publish ☐
-- [ ] Public GitHub repo `regression-analysis-assignment` (scripts, raw data, docs)
-- [ ] Render and publish the Quarto document to Posit Connect
-- [ ] Link the GitHub repo from the report
+## Step 5 — Publish ☑
+- [x] Public GitHub repo: https://github.com/nadjwashokri/Logistic-Regression-Analysis-Assignment-
+      (the group created it under this name; the brief suggests `regression-analysis-assignment`)
+  - `main`: this project in `logistic/` (brief .docx excluded), `linear/` placeholder, top README
+  - `publish`: only `index.html` (the rendered report), used by Posit
+- [x] Report on Posit Connect Cloud as a **Static Document** from branch `publish`
+- [x] GitHub link added to the report (under Group members)
+- Why static: `quarto publish` could not sign in (network resets login.posit.cloud);
+  publishing from `main` failed because Connect Cloud sees R files anywhere in the
+  repo and demands a manifest.json (and lists R only up to 4.6.0; we use 4.6.1).
+- Update loop: render report → `bash tools/sync_to_repo.sh` → push `main publish`
+  from the repo folder → Republish on Connect Cloud.
 
 ---
 
@@ -120,3 +128,4 @@ extras = forest plot, predicted-risk table, abstract, truth-vs-estimate table.
 - 2026-12-21 — Data regenerated (β₄ 0.20 → 0.45, wider activity spread; ~90% power); scripts 02–05 rerun; interaction now detected (p = 0.005).
 - 2026-12-21 — Step 3 (Result) completed: report Parts A–D written and rendered.
 - 2026-12-21 — Step 4 (Interpretation) completed: 06_present.R, Part E, abstract, references, members.
+- 2026-12-21 — Step 5 (Publish) completed: GitHub repo (main + publish branches), Posit Connect Cloud static report.
