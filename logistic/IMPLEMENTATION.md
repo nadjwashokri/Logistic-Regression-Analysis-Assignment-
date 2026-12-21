@@ -111,7 +111,7 @@ extras = forest plot, predicted-risk table, abstract, truth-vs-estimate table.
       (the group created it under this name; the brief suggests `regression-analysis-assignment`)
   - `main`: this project in `logistic/` (brief .docx excluded), `linear/` placeholder, top README
   - `publish`: only `index.html` (the rendered report), used by Posit
-- [x] Report on Posit Connect Cloud as a **Static Document** from branch `publish`
+- [x] Report on Posit Connect Cloud: https://01a29703-dac7-c9e4-c1d2-7ba74a29e387.share.connect.posit.cloud (Static Document, branch `publish`)
 - [x] GitHub link added to the report (under Group members)
 - Why static: `quarto publish` could not sign in (network resets login.posit.cloud);
   publishing from `main` failed because Connect Cloud sees R files anywhere in the

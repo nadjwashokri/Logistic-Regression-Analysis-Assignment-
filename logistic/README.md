@@ -49,7 +49,7 @@ Requires Quarto ≥ 1.4, R ≥ 4.6 and the packages `tidyverse`, `janitor`, `bro
 
 ## Published versions
 - **GitHub:** https://github.com/nadjwashokri/Logistic-Regression-Analysis-Assignment- (this project is in `logistic/`)
-- **Report on Posit Connect Cloud:** published as a Static Document from the repo's `publish` branch
+- **Report on Posit Connect Cloud:** https://01a29703-dac7-c9e4-c1d2-7ba74a29e387.share.connect.posit.cloud (Static Document, from the repo's `publish` branch)
 
 To update both after a change:
 ```bash

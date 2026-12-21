@@ -25,7 +25,7 @@ linear and logistic regression with **simulated** workplace data.
 
 - Report source: [`logistic/report/logistic_regression.qmd`](logistic/report/logistic_regression.qmd)
 - Rendered report: [`logistic/report/logistic_regression.html`](logistic/report/logistic_regression.html)
-  (download and open in a browser), or online on Posit Connect Cloud (published from the `publish` branch)
+  (download and open in a browser), or online on Posit Connect Cloud: https://01a29703-dac7-c9e4-c1d2-7ba74a29e387.share.connect.posit.cloud
 - Scripts, run in order from `logistic/`: `scripts/01_generate_data.R` … `scripts/06_present.R`
 - Details: [`logistic/README.md`](logistic/README.md)
 
