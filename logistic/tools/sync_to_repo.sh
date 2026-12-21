@@ -41,5 +41,20 @@ rsync -a --delete \
 mkdir -p "$repo/site"
 cp "$src/report/logistic_regression.html" "$repo/site/index.html"
 
+# Connect Cloud scans the whole repository: any .R/.qmd/.Rproj file makes it
+# demand a manifest. So the static report is also kept on a separate branch,
+# "publish", that holds index.html and nothing else. Built with git plumbing,
+# so the working tree and the main branch are not touched.
+blob=$(git -C "$repo" hash-object -w "$repo/site/index.html")
+tree=$(printf '100644 blob %s\tindex.html\n' "$blob" | git -C "$repo" mktree)
+parent=$(git -C "$repo" rev-parse -q --verify refs/heads/publish || true)
+if [ -z "$parent" ] || [ "$(git -C "$repo" rev-parse "$parent^{tree}")" != "$tree" ]; then
+  commit=$(git -C "$repo" commit-tree "$tree" ${parent:+-p "$parent"} \
+           -m "Rendered report for Posit Connect Cloud (static)")
+  git -C "$repo" update-ref refs/heads/publish "$commit"
+  echo "Updated branch publish -> $commit"
+fi
+
 echo "Synced to $dest and $repo/site/index.html"
+echo "To publish: git -C \"$repo\" push origin main publish"
 git -C "$repo" status --short | head -40
