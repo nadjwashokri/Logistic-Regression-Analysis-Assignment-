@@ -1,0 +1,12 @@
+model,term,vif,flag
+Model 1,years_working,1.002151993285533,ok (<5)
+Model 1,phys_activity,1.0374691252428376,ok (<5)
+Model 1,obesity,1.0369498162397028,ok (<5)
+Model 2 (raw),years_working,1.0022830123241357,ok (<5)
+Model 2 (raw),phys_activity,1.669799118657889,ok (<5)
+Model 2 (raw),obesity,6.255493069339948,moderate (5-10)
+Model 2 (raw),phys_activity:obesity,6.430258457182154,moderate (5-10)
+Model 2 (phys_activity centred),years_working,1.0022830123241357,ok (<5)
+Model 2 (phys_activity centred),pa_c,1.6697991186578895,ok (<5)
+Model 2 (phys_activity centred),obesity,1.1367217728340957,ok (<5)
+Model 2 (phys_activity centred),pa_c:obesity,1.841939796628037,ok (<5)

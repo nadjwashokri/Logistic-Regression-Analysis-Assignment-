@@ -1,0 +1,6 @@
+variable,by,test,p
+years_working,depression,Welch t,0.087
+phys_activity,depression,Welch t,<0.001
+years_working,obesity,Welch t,0.222
+phys_activity,obesity,Welch t,<0.001
+obesity,depression,Chi-square,<0.001

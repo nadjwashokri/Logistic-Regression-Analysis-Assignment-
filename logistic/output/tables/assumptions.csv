@@ -1,0 +1,8 @@
+assumption,what_it_means,how_checked,where
+Binary outcome (Bernoulli/binomial distribution),"Each Y is 0/1 with P(Y=1)=p; Var(Y)=p(1-p), so no normality or homoscedasticity assumed",Outcome coding (2 levels only),02_read_clean.R
+Independence of observations,"One record per person; no clustering, repeated measures or matching",Study design; residuals vs id (index) plot,Design / 05_diagnostics.R
+Linearity in the logit,"Log-odds change linearly with each continuous predictor (years_working, phys_activity)",Box-Tidwell test; empirical-logit (binned) and loess plots,05_diagnostics.R
+No severe multicollinearity,"Predictors not highly inter-correlated, so coefficients are stable",Correlation matrix; VIF / GVIF (< 5 acceptable),03_explore.R / 05_diagnostics.R
+No unduly influential observations,No single case drives the estimates,"Std. Pearson residuals, leverage, Cook's D, DFBETAS",05_diagnostics.R
+Correct model specification (nothing important left out),No missing interaction or curvature; adequate fit,LR tests for extra terms; Hosmer-Lemeshow; calibration; binned residuals,05_diagnostics.R
+Adequate sample size / events per variable,Enough events for stable estimates (EPV >= 10); no (quasi-)separation,EPV = events / parameters; check for huge SEs or fitted p of 0/1,04_models.R

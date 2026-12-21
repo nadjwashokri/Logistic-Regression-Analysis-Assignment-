@@ -1,0 +1,401 @@
+id,years_working,phys_activity,obesity,depression,depression_num,obese_num
+1,11.9,7.4,not obese,not depressed,0,0
+2,20.8,7.2,not obese,not depressed,0,0
+3,13.8,6.7,not obese,not depressed,0,0
+4,2.7,4.2,not obese,not depressed,0,0
+5,13.2,2.2,not obese,not depressed,0,0
+6,33.8,5.4,not obese,not depressed,0,0
+7,11.8,7.4,not obese,not depressed,0,0
+8,10.5,2.7,obese,not depressed,0,1
+9,14.8,2.7,not obese,not depressed,0,0
+10,32.9,8.5,not obese,depressed,1,0
+11,8.3,5.5,not obese,depressed,1,0
+12,24.3,6.9,not obese,not depressed,0,0
+13,10.3,3.4,not obese,not depressed,0,0
+14,12.8,5.1,obese,not depressed,0,1
+15,12.6,6.1,not obese,not depressed,0,0
+16,24.3,9,not obese,not depressed,0,0
+17,22.4,4.9,not obese,not depressed,0,0
+18,27.4,8,not obese,not depressed,0,0
+19,27.3,6.7,not obese,not depressed,0,0
+20,36.4,5,not obese,not depressed,0,0
+21,16.7,6.8,not obese,not depressed,0,0
+22,0.9,4.3,not obese,not depressed,0,0
+23,10.9,3.4,not obese,not depressed,0,0
+24,9,3.3,not obese,not depressed,0,0
+25,13.1,8.2,not obese,not depressed,0,0
+26,28.2,8,not obese,not depressed,0,0
+27,10.7,7.4,not obese,not depressed,0,0
+28,8.8,4.5,not obese,not depressed,0,0
+29,21.1,8.4,not obese,not depressed,0,0
+30,23.4,3.5,not obese,depressed,1,0
+31,13.6,3.2,obese,depressed,1,1
+32,20.3,4.4,not obese,depressed,1,0
+33,21.2,4.3,obese,depressed,1,1
+34,19.8,5.2,not obese,not depressed,0,0
+35,10.7,5.7,not obese,depressed,1,0
+36,23.8,5.5,not obese,not depressed,0,0
+37,1.4,6.3,not obese,not depressed,0,0
+38,22.5,3.6,not obese,depressed,1,0
+39,20.2,5.6,obese,not depressed,0,1
+40,18.7,7.7,not obese,not depressed,0,0
+41,17.1,4.8,not obese,not depressed,0,0
+42,23.7,3.7,obese,depressed,1,1
+43,16,1.8,not obese,depressed,1,0
+44,15.8,4.3,not obese,depressed,1,0
+45,17.4,1.9,not obese,depressed,1,0
+46,6.8,6.6,not obese,not depressed,0,0
+47,10.9,2.3,obese,depressed,1,1
+48,13.1,2.5,not obese,depressed,1,0
+49,23.3,4.1,not obese,not depressed,0,0
+50,12.2,2.4,not obese,not depressed,0,0
+51,15,2.9,obese,depressed,1,1
+52,31.8,5.1,not obese,not depressed,0,0
+53,10.1,1.2,obese,not depressed,0,1
+54,13.8,6.2,obese,not depressed,0,1
+55,31.6,9.3,not obese,depressed,1,0
+56,12.7,6.3,obese,not depressed,0,1
+57,10.8,2.7,obese,depressed,1,1
+58,18.6,0.7,not obese,depressed,1,0
+59,22.4,3,obese,depressed,1,1
+60,10,6.9,not obese,not depressed,0,0
+61,14.6,9.3,not obese,not depressed,0,0
+62,14.8,5.9,obese,depressed,1,1
+63,7.6,6.6,not obese,not depressed,0,0
+64,16.2,8.1,not obese,not depressed,0,0
+65,33.2,6.2,not obese,not depressed,0,0
+66,25.4,7.6,not obese,not depressed,0,0
+67,9.4,4.4,not obese,not depressed,0,0
+68,19.6,5.2,not obese,depressed,1,0
+69,13.6,3.2,not obese,not depressed,0,0
+70,14.4,4.2,not obese,not depressed,0,0
+71,25.2,4.8,obese,depressed,1,1
+72,22.4,4.8,not obese,not depressed,0,0
+73,25.8,3.1,obese,not depressed,0,1
+74,20.8,7.2,obese,not depressed,0,1
+75,8.8,6.8,not obese,not depressed,0,0
+76,11.3,5.1,not obese,not depressed,0,0
+77,5.9,7.5,obese,not depressed,0,1
+78,22.5,8,not obese,not depressed,0,0
+79,30.3,1.1,not obese,not depressed,0,0
+80,3.6,1.1,obese,depressed,1,1
+81,16.8,2.6,not obese,depressed,1,0
+82,21.4,3.6,obese,depressed,1,1
+83,13.9,5,obese,not depressed,0,1
+84,8.6,4.4,obese,not depressed,0,1
+85,7.2,6.3,not obese,depressed,1,0
+86,29.5,6,obese,depressed,1,1
+87,13.9,7.1,not obese,not depressed,0,0
+88,28.5,8.4,obese,depressed,1,1
+89,10,6.4,not obese,not depressed,0,0
+90,29.6,2.6,not obese,not depressed,0,0
+91,21.6,1.6,obese,not depressed,0,1
+92,16.3,7.7,obese,depressed,1,1
+93,28.3,3.6,obese,depressed,1,1
+94,12.5,4.4,not obese,not depressed,0,0
+95,12.5,2.4,not obese,not depressed,0,0
+96,15.9,3.4,not obese,not depressed,0,0
+97,15,3.6,obese,not depressed,0,1
+98,14.5,6.5,not obese,not depressed,0,0
+99,14.2,5.6,not obese,depressed,1,0
+100,8.4,6.6,not obese,depressed,1,0
+101,26.2,3.7,not obese,not depressed,0,0
+102,8.5,3.2,obese,not depressed,0,1
+103,9.1,1,not obese,depressed,1,0
+104,8.3,4.9,not obese,depressed,1,0
+105,21.8,4,not obese,depressed,1,0
+106,22.3,5.6,not obese,not depressed,0,0
+107,2.3,3.8,not obese,not depressed,0,0
+108,12.4,5.1,not obese,not depressed,0,0
+109,28.3,3.9,not obese,not depressed,0,0
+110,1.3,5.3,not obese,not depressed,0,0
+111,5,8.1,not obese,not depressed,0,0
+112,4.9,6.6,obese,not depressed,0,1
+113,23.8,3.9,not obese,depressed,1,0
+114,20.7,4.7,not obese,not depressed,0,0
+115,18,3.7,not obese,depressed,1,0
+116,12.7,5.5,not obese,not depressed,0,0
+117,32.6,6.5,not obese,not depressed,0,0
+118,24.2,3,not obese,not depressed,0,0
+119,23.4,3.6,not obese,depressed,1,0
+120,27.4,4.6,obese,not depressed,0,1
+121,13.9,6.6,not obese,not depressed,0,0
+122,19.8,2.4,not obese,not depressed,0,0
+123,2.3,2,not obese,not depressed,0,0
+124,16.2,7.9,obese,not depressed,0,1
+125,8.3,2.6,not obese,not depressed,0,0
+126,8,5.6,not obese,not depressed,0,0
+127,9,6.8,not obese,depressed,1,0
+128,19.7,8.6,not obese,not depressed,0,0
+129,15.8,5.6,not obese,not depressed,0,0
+130,6.5,6,not obese,not depressed,0,0
+131,22.2,1.2,not obese,depressed,1,0
+132,20.9,4.8,not obese,not depressed,0,0
+133,19.7,6.7,not obese,not depressed,0,0
+134,28.9,3,not obese,not depressed,0,0
+135,9.8,2.1,obese,not depressed,0,1
+136,10.4,6.6,not obese,not depressed,0,0
+137,23.8,4.3,not obese,not depressed,0,0
+138,22.3,6.9,not obese,not depressed,0,0
+139,27.7,7,not obese,not depressed,0,0
+140,15.9,7.5,not obese,not depressed,0,0
+141,22.4,6.4,not obese,not depressed,0,0
+142,27.9,7.7,not obese,not depressed,0,0
+143,9.6,3.4,not obese,not depressed,0,0
+144,33.8,3.9,not obese,depressed,1,0
+145,9.4,1.7,obese,depressed,1,1
+146,3.6,1.7,not obese,not depressed,0,0
+147,14.8,4.2,not obese,not depressed,0,0
+148,18.1,3.8,not obese,depressed,1,0
+149,9.7,6.4,not obese,not depressed,0,0
+150,7.2,2.1,not obese,depressed,1,0
+151,9.8,5.2,not obese,not depressed,0,0
+152,27.9,6.6,not obese,not depressed,0,0
+153,1.8,6.4,obese,not depressed,0,1
+154,5.4,7.3,not obese,not depressed,0,0
+155,27.4,7.1,obese,depressed,1,1
+156,25.5,5.1,obese,depressed,1,1
+157,8.5,2.9,not obese,depressed,1,0
+158,16.5,3.8,not obese,not depressed,0,0
+159,22.6,5.3,obese,not depressed,0,1
+160,21.1,7.6,not obese,not depressed,0,0
+161,21.6,6.7,not obese,not depressed,0,0
+162,18,6,not obese,not depressed,0,0
+163,19.4,3.1,obese,depressed,1,1
+164,14.2,5.9,not obese,not depressed,0,0
+165,21.1,3.8,not obese,not depressed,0,0
+166,5,4,not obese,not depressed,0,0
+167,12.5,6.3,not obese,depressed,1,0
+168,24,8.3,not obese,not depressed,0,0
+169,17.5,5.9,not obese,not depressed,0,0
+170,18.7,6.3,not obese,depressed,1,0
+171,5.3,3.7,obese,not depressed,0,1
+172,21.1,4.2,obese,not depressed,0,1
+173,11.2,2.4,not obese,depressed,1,0
+174,22.5,4,obese,depressed,1,1
+175,16.2,7,not obese,not depressed,0,0
+176,9.3,1.5,not obese,not depressed,0,0
+177,18.8,0.9,obese,depressed,1,1
+178,35.9,4.3,obese,depressed,1,1
+179,19.4,2.9,obese,depressed,1,1
+180,13.8,5.9,not obese,not depressed,0,0
+181,6.1,9.2,not obese,not depressed,0,0
+182,19.4,9.1,not obese,not depressed,0,0
+183,12.1,7,obese,depressed,1,1
+184,31.8,8.4,not obese,not depressed,0,0
+185,6.6,6.2,not obese,not depressed,0,0
+186,30,2.6,not obese,depressed,1,0
+187,21.8,4.6,obese,not depressed,0,1
+188,6.9,7.3,not obese,not depressed,0,0
+189,14.1,8,not obese,not depressed,0,0
+190,8,8.1,not obese,not depressed,0,0
+191,17.4,6.4,not obese,not depressed,0,0
+192,4.7,8.2,not obese,not depressed,0,0
+193,21.4,6.1,not obese,depressed,1,0
+194,7.4,3.3,obese,depressed,1,1
+195,22.3,7,not obese,not depressed,0,0
+196,25.2,5.3,not obese,depressed,1,0
+197,17.9,7.7,not obese,not depressed,0,0
+198,15.3,7.3,not obese,not depressed,0,0
+199,27.4,6.5,not obese,not depressed,0,0
+200,20.4,5.9,not obese,not depressed,0,0
+201,14.8,2.6,obese,not depressed,0,1
+202,25.9,5.1,not obese,not depressed,0,0
+203,18.1,3.6,not obese,not depressed,0,0
+204,31.1,5.8,obese,not depressed,0,1
+205,5.5,4.2,not obese,not depressed,0,0
+206,15.2,1.7,obese,depressed,1,1
+207,27.7,8.3,not obese,not depressed,0,0
+208,9.7,6.3,obese,not depressed,0,1
+209,3.2,5.1,obese,not depressed,0,1
+210,21.9,6.2,not obese,not depressed,0,0
+211,10.5,4,obese,not depressed,0,1
+212,11.4,8.3,not obese,not depressed,0,0
+213,24.1,6.1,not obese,not depressed,0,0
+214,16.5,3.8,not obese,depressed,1,0
+215,26,3,obese,not depressed,0,1
+216,16.9,7,not obese,not depressed,0,0
+217,3.1,7.2,not obese,not depressed,0,0
+218,3.3,2.1,not obese,not depressed,0,0
+219,30.7,4.3,not obese,depressed,1,0
+220,23.4,7,not obese,depressed,1,0
+221,22,5.4,not obese,not depressed,0,0
+222,11,4.9,not obese,not depressed,0,0
+223,5.5,6.1,not obese,not depressed,0,0
+224,20.5,7.6,obese,not depressed,0,1
+225,6.4,6.7,not obese,not depressed,0,0
+226,16.8,4.9,obese,depressed,1,1
+227,19.3,2.9,obese,not depressed,0,1
+228,3.8,7.1,not obese,not depressed,0,0
+229,21.4,9.7,not obese,not depressed,0,0
+230,28,3,not obese,depressed,1,0
+231,19.2,4.6,not obese,depressed,1,0
+232,16.6,6.1,not obese,not depressed,0,0
+233,32.2,7.8,not obese,not depressed,0,0
+234,23.6,2.3,not obese,depressed,1,0
+235,22.7,1.6,obese,depressed,1,1
+236,19.5,4.5,obese,depressed,1,1
+237,19.6,3.8,obese,depressed,1,1
+238,25.7,6.5,not obese,not depressed,0,0
+239,23.6,4.3,not obese,not depressed,0,0
+240,27.2,3.3,obese,not depressed,0,1
+241,19.6,6.8,obese,not depressed,0,1
+242,2.4,4.6,not obese,not depressed,0,0
+243,8.8,4.5,obese,not depressed,0,1
+244,34.9,6.6,obese,depressed,1,1
+245,14.9,6.4,not obese,not depressed,0,0
+246,9.1,7.7,not obese,not depressed,0,0
+247,4.2,3.5,obese,not depressed,0,1
+248,3.4,3.3,not obese,not depressed,0,0
+249,26.1,8.6,not obese,not depressed,0,0
+250,17.3,8.4,not obese,not depressed,0,0
+251,31,5.2,not obese,not depressed,0,0
+252,7.3,5.1,not obese,not depressed,0,0
+253,22.8,6.8,not obese,not depressed,0,0
+254,28.2,6.9,obese,depressed,1,1
+255,14.3,8.8,not obese,not depressed,0,0
+256,7.6,8.5,not obese,depressed,1,0
+257,34.5,4.2,obese,depressed,1,1
+258,24.6,5.4,obese,not depressed,0,1
+259,6,6.1,obese,not depressed,0,1
+260,2.1,3,not obese,depressed,1,0
+261,19.1,6.2,not obese,not depressed,0,0
+262,8.6,7.9,not obese,not depressed,0,0
+263,10.3,4.7,obese,not depressed,0,1
+264,11.6,7.5,not obese,not depressed,0,0
+265,20.6,1,obese,not depressed,0,1
+266,4.8,7.8,not obese,not depressed,0,0
+267,11.3,5.4,not obese,not depressed,0,0
+268,6.9,8.2,not obese,not depressed,0,0
+269,28.4,5.5,not obese,not depressed,0,0
+270,19.4,2.4,obese,not depressed,0,1
+271,13.2,2.4,not obese,not depressed,0,0
+272,29.9,5.7,not obese,not depressed,0,0
+273,15.5,3.5,not obese,not depressed,0,0
+274,13.9,8.9,not obese,not depressed,0,0
+275,17.4,4.7,not obese,not depressed,0,0
+276,10,5.5,not obese,not depressed,0,0
+277,16.6,2.8,obese,depressed,1,1
+278,25.9,3.8,obese,not depressed,0,1
+279,18.1,3.6,not obese,depressed,1,0
+280,10.5,6.4,not obese,depressed,1,0
+281,13,5.4,not obese,depressed,1,0
+282,30,5.9,obese,depressed,1,1
+283,5.9,4.9,not obese,not depressed,0,0
+284,4.7,6.9,not obese,not depressed,0,0
+285,22.8,4.4,obese,not depressed,0,1
+286,12.1,4.5,not obese,not depressed,0,0
+287,7.5,6,not obese,not depressed,0,0
+288,7.8,6.4,not obese,not depressed,0,0
+289,24.4,4.2,obese,not depressed,0,1
+290,9.7,1.5,obese,not depressed,0,1
+291,15.6,6.1,not obese,not depressed,0,0
+292,8.9,4.1,obese,depressed,1,1
+293,20.5,5.1,not obese,depressed,1,0
+294,9.9,0.8,obese,not depressed,0,1
+295,20.7,2.7,obese,depressed,1,1
+296,10.9,3.7,not obese,depressed,1,0
+297,20.2,3.1,not obese,depressed,1,0
+298,2.6,8.6,not obese,not depressed,0,0
+299,30.4,5.6,not obese,not depressed,0,0
+300,15.3,3.9,not obese,depressed,1,0
+301,18.3,1.8,not obese,depressed,1,0
+302,20.2,9.2,not obese,not depressed,0,0
+303,11.1,7.7,not obese,not depressed,0,0
+304,19.6,3.1,not obese,depressed,1,0
+305,21,3.5,obese,not depressed,0,1
+306,24.4,8.8,not obese,not depressed,0,0
+307,24.8,7.6,not obese,not depressed,0,0
+308,21.8,2,not obese,not depressed,0,0
+309,5.7,6.1,obese,depressed,1,1
+310,12.1,1.6,obese,depressed,1,1
+311,16.7,3.2,obese,depressed,1,1
+312,11.3,4.3,obese,depressed,1,1
+313,19.3,5.5,not obese,not depressed,0,0
+314,8.8,4.5,obese,not depressed,0,1
+315,25.6,6.4,not obese,not depressed,0,0
+316,18.1,4.7,obese,depressed,1,1
+317,21.7,6.5,not obese,not depressed,0,0
+318,13.8,4.2,not obese,depressed,1,0
+319,9.7,6.4,not obese,depressed,1,0
+320,31.2,4.6,not obese,not depressed,0,0
+321,8.3,5.2,obese,depressed,1,1
+322,8.8,1.6,not obese,not depressed,0,0
+323,9.7,6.9,not obese,not depressed,0,0
+324,34.2,2.1,obese,depressed,1,1
+325,15,8.4,not obese,not depressed,0,0
+326,27.8,7.8,not obese,not depressed,0,0
+327,7.1,8.3,obese,not depressed,0,1
+328,12,3.9,not obese,not depressed,0,0
+329,14.4,7.6,not obese,not depressed,0,0
+330,22.9,6.3,obese,not depressed,0,1
+331,13.1,1.4,not obese,not depressed,0,0
+332,23.4,6.7,obese,depressed,1,1
+333,17.1,7.7,obese,not depressed,0,1
+334,17.8,3.7,obese,not depressed,0,1
+335,9.8,9,not obese,not depressed,0,0
+336,26.3,3.1,obese,not depressed,0,1
+337,27.6,2,not obese,not depressed,0,0
+338,33,4.3,not obese,not depressed,0,0
+339,19.3,8.4,not obese,not depressed,0,0
+340,18.6,4,not obese,not depressed,0,0
+341,17.6,3.7,not obese,depressed,1,0
+342,23.6,7.9,not obese,depressed,1,0
+343,22.4,5.8,not obese,depressed,1,0
+344,13.3,5.2,not obese,not depressed,0,0
+345,22.2,4,obese,depressed,1,1
+346,23.4,3.5,not obese,not depressed,0,0
+347,18.9,4.1,not obese,depressed,1,0
+348,11.2,5.3,not obese,not depressed,0,0
+349,20.4,0.4,not obese,depressed,1,0
+350,13.4,5.6,not obese,not depressed,0,0
+351,9,8.9,not obese,not depressed,0,0
+352,12.4,3.5,obese,depressed,1,1
+353,17.1,6.3,not obese,not depressed,0,0
+354,26.3,3.4,not obese,depressed,1,0
+355,19.7,8.5,not obese,not depressed,0,0
+356,8.6,4.7,obese,depressed,1,1
+357,14.5,6,obese,depressed,1,1
+358,4.1,4,not obese,not depressed,0,0
+359,14,3.6,not obese,depressed,1,0
+360,5.3,4.8,obese,not depressed,0,1
+361,4.8,7.5,not obese,not depressed,0,0
+362,26.2,4.3,not obese,not depressed,0,0
+363,14.2,7.2,obese,depressed,1,1
+364,16,4,not obese,not depressed,0,0
+365,21.4,7.2,not obese,not depressed,0,0
+366,11.7,4.9,not obese,not depressed,0,0
+367,13.9,5.6,obese,depressed,1,1
+368,10.7,0.6,obese,depressed,1,1
+369,12.6,6.1,not obese,not depressed,0,0
+370,7,4.6,obese,depressed,1,1
+371,24.3,4,obese,not depressed,0,1
+372,22.5,2.7,not obese,not depressed,0,0
+373,8.9,2.5,obese,not depressed,0,1
+374,33.9,6.8,not obese,not depressed,0,0
+375,13.6,4.8,obese,depressed,1,1
+376,13.1,1.8,not obese,not depressed,0,0
+377,4.2,6.3,not obese,not depressed,0,0
+378,16.3,5.4,not obese,not depressed,0,0
+379,8,6.8,not obese,not depressed,0,0
+380,19.6,7.5,not obese,not depressed,0,0
+381,18,6.5,obese,depressed,1,1
+382,25.1,2.1,obese,not depressed,0,1
+383,9.8,5,not obese,not depressed,0,0
+384,3.5,7,not obese,not depressed,0,0
+385,20,1.8,obese,not depressed,0,1
+386,20.6,4.2,not obese,not depressed,0,0
+387,29.5,4.4,not obese,not depressed,0,0
+388,14.4,4.4,not obese,depressed,1,0
+389,21.2,2.5,not obese,depressed,1,0
+390,20.8,3.5,not obese,depressed,1,0
+391,11.5,4.2,obese,not depressed,0,1
+392,9.7,2.8,obese,not depressed,0,1
+393,17.5,5.4,not obese,not depressed,0,0
+394,17.4,8.2,not obese,not depressed,0,0
+395,4.9,4.8,not obese,not depressed,0,0
+396,1,9.8,not obese,depressed,1,0
+397,0.5,9.5,not obese,depressed,1,0
+398,39.5,0.2,obese,not depressed,0,1
+399,39,9.7,obese,not depressed,0,1
+400,38.5,0.3,obese,not depressed,0,1

@@ -1,0 +1,12 @@
+effect,source,or,or_low,or_high,domain,row_label
+Years working (per year),Crude,1.0220226005891582,0.9959453329005188,1.0489909332915763,Years working,Crude
+Physical activity (per point),Crude,0.7570249354892558,0.6765151937775565,0.8431593454881905,Physical activity,Crude
+Obese vs not obese,Crude,2.9166666666602397,1.8508258941180795,4.611243035488175,Obesity,Crude
+Years working (per year),Model 1 (adjusted),1.020416148618597,0.992719281609398,1.0491800971627288,Years working,Model 1 (adjusted)
+Physical activity (per point),Model 1 (adjusted),0.7889605697480084,0.702335298979417,0.882792483445628,Physical activity,Model 1 (adjusted)
+Obese vs not obese,Model 1 (adjusted),2.2674523618918037,1.4067772679841408,3.653784977643157,Obesity,Model 1 (adjusted)
+Physical activity (per point): not obese,Model 2 (within group),0.6961082471984489,0.5997841140536005,0.8079018441198542,Physical activity,Physical activity (per point): not obese
+Physical activity (per point): obese,Model 2 (within group),0.9818064879872296,0.8153647249496268,1.1822242860866594,Physical activity,Physical activity (per point): obese
+Obese vs not obese: activity = 2.5,Model 2 (within group),1.1456438129374984,0.589471534438625,2.2265701894696424,Obesity,Obese vs not obese: activity = 2.5
+Obese vs not obese: activity = 5.2,Model 2 (within group),2.8992938487757827,1.7583634346055834,4.780527538343977,Obesity,Obese vs not obese: activity = 5.2
+Obese vs not obese: activity = 7.5,Model 2 (within group),6.39433237234353,2.707515674731887,15.101477295066568,Obesity,Obese vs not obese: activity = 7.5

@@ -1,0 +1,5 @@
+variable,level,n,pct
+depression,depressed,121,30.2
+depression,not depressed,279,69.8
+obesity,not obese,283,70.8
+obesity,obese,117,29.2

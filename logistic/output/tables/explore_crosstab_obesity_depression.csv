@@ -1,0 +1,5 @@
+obesity,depression,n,row_pct
+not obese,not depressed,217,76.7
+not obese,depressed,66,23.3
+obese,not depressed,62,53
+obese,depressed,55,47

@@ -1,0 +1,7 @@
+criterion,n_obs,cutoff
+|std resid| > 2,18,2
+|std resid| > 3,4,3
+leverage > 2p/n,36,0.025
+Cook's D > 4/n,13,0.010
+any |DFBETAS| > 2/sqrt(n),74,0.100
+>= 3 criteria,13,

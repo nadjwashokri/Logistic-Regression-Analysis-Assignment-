@@ -1,0 +1,1510 @@
+---
+title: "Work Tenure, Physical Activity, Obesity and Depression: A Logistic Regression Analysis"
+subtitle: "Multivariable Analysis (Prof Kim) — Logistic Regression Assignment"
+author:
+  - name: "Dr. Mohd Sharif bin Mohd Ali"
+  - name: "Dr. Nurul Nadjwa binti Mohamed Shokri"
+  - name: "Dr. Lailatul Nur binti Noor Azmi"
+  - name: "Dr. Nur Ainatun Nadrah binti Mizam"
+date: today
+format:
+  html:
+    toc: true
+    toc-depth: 3
+    number-sections: true
+    code-fold: true
+    code-tools: true
+    embed-resources: true
+    df-print: kable
+    tbl-cap-location: top
+    fig-cap-location: bottom
+    fig-width: 7
+    fig-dpi: 150
+execute:
+  echo: true
+  warning: false
+  message: false
+editor: visual
+---
+
+```{r}
+#| label: setup
+#| include: false
+# Run all chunks from the project root, so the scripts' relative paths work
+knitr::opts_knit$set(root.dir = normalizePath(".."))
+```
+
+```{r}
+#| label: run-analysis
+#| include: false
+# One source of truth: the report re-runs the analysis scripts at render time
+# and builds every table and figure from the objects they create.
+# (01_generate_data.R is not re-run: the raw data are read-only.)
+for (s in c("02_read_clean", "03_explore", "04_models", "05_diagnostics",
+            "06_present")) {
+  source(file.path("scripts", paste0(s, ".R")), echo = FALSE)
+}
+library(knitr)
+library(gt)
+library(gtsummary)
+theme_gtsummary_compact()
+
+# --- helpers for inline numbers and tables ----------------------------------
+pf <- function(p) ifelse(p < 0.001, "< 0.001", sprintf("%.3f", p))
+f2 <- function(x) sprintf("%.2f", x)
+or_ci <- function(or, lo, hi) sprintf("%.2f (%.2f–%.2f)", or, lo, hi)
+row_of <- function(df, t, col = "term") df[df[[col]] == t, ][1, ]
+# "OR 1.41 (95% CI 1.11–1.79; p = 0.005)"
+txt_or <- function(df, t, col = "term") {
+  r <- row_of(df, t, col)
+  sprintf("OR %.2f (95%% CI %.2f–%.2f; p %s)", r$or, r$or_low, r$or_high,
+          ifelse(r$p < 0.001, "< 0.001", paste("=", sprintf("%.3f", r$p))))
+}
+term_labels <- c(
+  "(Intercept)"                = "Intercept",
+  "years_working"              = "Years working (per year)",
+  "phys_activity"              = "Physical activity (per point)",
+  "obesityobese"               = "Obesity: obese vs not obese",
+  "phys_activity:obesityobese" = "Physical activity × obese"
+)
+fig <- function(name) knitr::include_graphics(
+  normalizePath(file.path("output/figures", paste0(name, ".png"))))
+gt_std <- function(x) x |>
+  opt_table_font(size = px(13)) |>
+  tab_options(table.width = pct(100), data_row.padding = px(3))
+```
+
+# Group members {.unnumbered}
+
+| No. | Name | Student ID |
+|---:|---|---|
+| 1 | Dr. Mohd Sharif bin Mohd Ali | 24203196 |
+| 2 | Dr. Nurul Nadjwa binti Mohamed Shokri | 24203297 |
+| 3 | Dr. Lailatul Nur binti Noor Azmi | 24203200 |
+| 4 | Dr. Nur Ainatun Nadrah binti Mizam | 24203207 |
+
+# Abstract {.unnumbered}
+
+```{r}
+#| include: false
+ab_int <- row_of(tab_m2, "phys_activity:obesityobese")
+```
+
+**Background.** Physical activity protects against depression, but the
+benefit may differ between obese and non-obese adults. We examined whether
+years working, physical activity and obesity are associated with depression
+in working adults, and whether obesity modifies the association with
+physical activity.
+
+**Methods.** We analysed a simulated dataset of 400 working adults with
+binary logistic regression:
+
+- simple models for each predictor
+- a main-effects model (Model 1)
+- a model adding a physical activity × obesity interaction (Model 2)
+
+Models were checked for linearity in the logit, independence,
+multicollinearity, goodness of fit and influential observations, and the
+interaction model was tested in sensitivity analyses.
+
+**Results.** `r sprintf("%.1f%%", 100 * mean(dat$depression_num))` of
+participants were depressed and `r sprintf("%.1f%%", 100 * mean(dat$obese_num))`
+were obese.
+
+- **Model 1:** each additional physical activity point was associated with
+  lower odds of depression (OR `r f2(row_of(tab_m1, "phys_activity")$or)`,
+  95% CI `r f2(row_of(tab_m1, "phys_activity")$or_low)`–`r f2(row_of(tab_m1, "phys_activity")$or_high)`),
+  and obesity with higher odds (OR `r f2(row_of(tab_m1, "obesityobese")$or)`,
+  95% CI `r f2(row_of(tab_m1, "obesityobese")$or_low)`–`r f2(row_of(tab_m1, "obesityobese")$or_high)`).
+  Years working was not significant.
+- **Model 2:** the interaction was significant (OR `r f2(ab_int$or)`,
+  p = `r pf(ab_int$p)`; likelihood-ratio p = `r pf(tab_lrt$p)`).
+  - Activity was protective among non-obese adults (OR `r f2(tab_cond$or[1])`
+    per point).
+  - It was not protective among obese adults (OR `r f2(tab_cond$or[2])`).
+  - Moving from low to high activity was associated with a
+    `r sprintf("%.0f", -100 * risk_diff$rd[4])`-percentage-point lower
+    probability of depression in non-obese adults and essentially none in
+    obese adults.
+- **Checks:** Model 2 met all assumptions (Hosmer–Lemeshow p = `r pf(tab_hl$p[2])`),
+  and the interaction remained significant in every sensitivity analysis.
+
+**Conclusion.** The protective association between physical activity and
+depression was confined to non-obese adults. Depression-prevention
+strategies for obese workers may need more than a general recommendation to
+be active.
+
+# Introduction
+
+## Background
+
+Depression is a leading cause of disability among working-age adults (World
+Health Organization, 2017). It lowers
+productivity, increases absenteeism and harms quality of life. Three modifiable
+or occupational factors are often linked to depressive symptoms in workers:
+
+- **Years working.** Longer tenure means more cumulative exposure to job
+  strain, workload and burnout, which may raise the risk of depression.
+- **Physical activity.** Regular activity is consistently linked to lower
+  depression risk (Schuch et al., 2018), through biological pathways (neurotrophic factors, lower
+  inflammation) and psychosocial ones (self-efficacy, social contact).
+- **Obesity.** Obesity is associated with depression in both directions
+  (Luppino et al., 2010), through weight stigma, chronic inflammation and comorbid illness.
+
+Physical activity and obesity may also **interact**. The mental-health benefit
+of exercise may not be the same for obese and non-obese adults. Obese adults may
+exercise at lower intensity, face mobility limits, or experience weight stigma
+in exercise settings, all of which could weaken the protective effect. If so,
+an "average" activity effect would describe neither group well. Testing
+the `phys_activity × obesity` interaction addresses this directly.
+
+This report analyses a simulated dataset of 400 working adults (see *Part A*)
+using binary logistic regression, because the outcome, depression, is binary.
+
+## Research question
+
+> Among working adults, are years working, physical activity and obesity
+> associated with the odds of depression, and does the association between
+> physical activity and depression differ between obese and non-obese adults?
+
+## Objectives
+
+**General objective**
+
+To determine the factors associated with depression among working adults,
+using multiple logistic regression.
+
+**Specific objectives**
+
+1. To describe the distribution of years working, physical activity, obesity
+   and depression in the study sample.
+2. To estimate the crude (unadjusted) association of each factor (years
+   working, physical activity, obesity) with depression, using simple
+   logistic regression.
+3. To estimate the adjusted association of years working, physical activity
+   and obesity with depression, using multiple logistic regression (Model 1).
+4. To determine whether obesity modifies the association between physical
+   activity and depression, by adding a `phys_activity × obesity` interaction
+   (Model 2) and comparing it with Model 1.
+5. To check the fitted models against the assumptions of logistic regression,
+   identify outliers and influential observations, and assess how robust the
+   findings are (sensitivity analysis).
+
+## Hypotheses
+
+All tests are two-sided at α = 0.05. The models are
+
+$$
+\textbf{Model 1:}\quad \text{logit}\,P(\text{depressed}=1) = \beta_0 + \beta_1\,\text{years\_working} + \beta_2\,\text{phys\_activity} + \beta_3\,\text{obese}
+$$
+
+$$
+\textbf{Model 2:}\quad \text{logit}\,P(\text{depressed}=1) = \beta_0 + \beta_1\,\text{years\_working} + \beta_2\,\text{phys\_activity} + \beta_3\,\text{obese} + \beta_4\,(\text{phys\_activity}\times\text{obese})
+$$
+
+where `obese` = 1 for obese and 0 for not obese (reference), and the event
+modelled is depressed = 1.
+
+| | Null hypothesis (H₀) | Alternative hypothesis (H₁) | Expected direction |
+|---|---|---|---|
+| **H1 — Years working** | Years working is not associated with the odds of depression, after adjusting for physical activity and obesity. β₁ = 0 (OR = 1) | Years working is associated with the odds of depression. β₁ ≠ 0 (OR ≠ 1) | Positive: more years, higher odds (OR > 1) |
+| **H2 — Physical activity** | Physical activity is not associated with the odds of depression, after adjusting for years working and obesity. β₂ = 0 (OR = 1) | Physical activity is associated with the odds of depression. β₂ ≠ 0 (OR ≠ 1) | Negative: more activity, lower odds (OR < 1) |
+| **H3 — Obesity** | The odds of depression do not differ between obese and non-obese adults, after adjusting for years working and physical activity. β₃ = 0 (OR = 1) | The odds of depression differ between obese and non-obese adults. β₃ ≠ 0 (OR ≠ 1) | Positive: obese adults have higher odds (OR > 1) |
+| **H4 — Interaction** | The association between physical activity and depression is the same for obese and non-obese adults. β₄ = 0 in Model 2 | The association between physical activity and depression differs by obesity status. β₄ ≠ 0 | Positive β₄: activity is less protective in obese adults |
+
+H1–H3 are tested in Model 1 with Wald tests. H4 is tested in Model 2, using
+the Wald test for β₄ and the likelihood-ratio test comparing Model 2 with
+Model 1.
+
+::: callout-note
+## Interpreting β₂ and β₃ in Model 2
+
+Once the interaction term is in the model, β₂ and β₃ are no longer "overall"
+effects. β₂ is the physical-activity effect **among non-obese adults**, and β₃
+is the obesity effect **at a physical-activity score of 0**. The activity effect
+among obese adults is β₂ + β₄. Main effects in Model 2 are therefore
+interpreted alongside the interaction, not on their own.
+:::
+
+## Dataset structure
+
+```{r}
+#| label: tbl-structure
+#| tbl-cap: "Variables in the dataset (`data/raw/depression_data.csv`, n = 400)."
+#| echo: false
+tribble(
+  ~Variable,        ~Role,                ~Type,                 ~`Values / range`,                ~`Coding in analysis`,
+  "id",             "Identifier",         "Integer",             "1–400",                          "Not analysed",
+  "depression",     "Outcome",            "Binary (categorical)", "not depressed / depressed",      "0 = not depressed, 1 = depressed (event)",
+  "years_working",  "Independent variable", "Continuous",        "0–40 years",                     "Per 1 year",
+  "phys_activity",  "Independent variable", "Continuous",        "0–10 score (higher = more active)", "Per 1 point",
+  "obesity",        "Independent variable; effect modifier", "Binary (categorical)", "not obese / obese", "0 = not obese (reference), 1 = obese"
+) |>
+  kable()
+```
+
+Each row is one participant (independent observations; one record per person).
+The dataset has 400 observations. With about 30% depressed (≈ 120 events) and
+at most 4 model parameters besides the intercept, there are about 30 events per
+variable, well above the usual minimum of 10.
+
+# Part A: Data generation
+
+The dataset was simulated in R (`scripts/01_generate_data.R`,
+`set.seed(2026)`, n = 400). The full rationale is documented in the
+repository README; the essentials are below.
+
+**Covariates.**
+
+- `obesity` ~ Bernoulli(0.30).
+- `years_working` = 40 × Beta(2, 3): bounded to 0–40 by construction,
+  right-skewed, with a mean of 16 years.
+- `phys_activity` = 10 × Beta(3, 2.5) for non-obese and 10 × Beta(2.5, 3) for
+  obese participants (means 5.45 and 4.55). This bounds the score to 0–10 and
+  builds in a mild negative correlation between obesity and activity.
+
+Bounded (Beta) distributions were used instead of clamped normals, so that
+no values pile up at the limits. Both variables are rounded to one decimal
+place.
+
+**Outcome.** Depression ~ Bernoulli(*p*), with *p* given by the true model
+in @tbl-truth.
+
+```{r}
+#| label: tbl-truth
+#| tbl-cap: "True parameters of the data-generating model, logit P(depressed) = β₀ + β₁·years + β₂·PA + β₃·obese + β₄·PA·obese."
+true_tab <- tibble(
+  Term = c("Intercept (β₀)", "Years working (β₁)", "Physical activity (β₂)",
+           "Obese (β₃)", "Physical activity × obese (β₄)"),
+  beta = c(0.75, 0.03, -0.50, -0.90, 0.45),
+  Rationale = c(
+    "Sets overall prevalence near 30%",
+    "Small rise in risk with cumulative job strain (OR 1.35 per 10 years)",
+    "Activity protective in non-obese: 39% lower odds per point",
+    "Obesity effect at activity = 0 only; about 3 to 5 times the odds at typical activity",
+    "Activity much less protective if obese: OR per point 0.95 in obese vs 0.61 in non-obese"
+  )
+) |> mutate(OR = exp(beta), .after = beta)
+true_tab |>
+  gt() |>
+  fmt_number(c(beta, OR), decimals = 2) |>
+  cols_label(beta = "True β", OR = "exp(β)") |>
+  gt_std()
+```
+
+**Why these values.** The first version used β₄ = 0.20 with a narrower
+activity distribution. A power simulation showed only about 22% power to
+detect the interaction at n = 400, and the fitted interaction was indeed
+not significant. Because the brief centres on the interaction, the design
+was strengthened. With the values in @tbl-truth, a simulation of 600
+datasets with the same design gives about 90% power for β₄ at α = 0.05.
+
+**Planted unusual cases.** Rows 396–400 were overwritten with valid,
+in-range profiles whose outcome contradicts the true model:
+
+- 396 and 397: very active, new, non-obese workers who are depressed.
+- 398 and 400: long-serving, inactive, obese workers who are not depressed.
+- 399: an obese, very active worker who is not depressed.
+
+Range checks cannot catch them. They exist to test whether the diagnostics
+in Part D find them.
+
+**Generation checks.**
+
+- Rows: `r nrow(dat)`.
+- `years_working`: `r min(dat$years_working)`–`r max(dat$years_working)`.
+- `phys_activity`: `r min(dat$phys_activity)`–`r max(dat$phys_activity)`.
+- No values outside 0–40 or 0–10, and no missing values.
+- Obese: `r sprintf("%.1f%%", 100 * mean(dat$obese_num))`.
+- Depressed: `r sprintf("%.1f%%", 100 * mean(dat$depression_num))`.
+
+**Software.** All analyses used R `r paste(R.version$major, R.version$minor, sep = ".")`
+(R Core Team, 2026) with the tidyverse (Wickham et al., 2019), car (Fox &
+Weisberg, 2019), ResourceSelection (Lele et al., 2023), pROC (Robin et al.,
+2011), gtsummary (Sjoberg et al., 2021) and gt (Iannone et al., 2026). The
+methods follow Hosmer et al. (2013).
+
+```{r}
+#| label: code-generate
+#| eval: false
+#| code-fold: true
+#| code-summary: "Show the data-generation script (scripts/01_generate_data.R)"
+#| code: !expr readLines(file.path(knitr::opts_knit$get("root.dir"), "scripts/01_generate_data.R"))
+```
+
+# Part B: Exploratory data analysis
+
+## Summary statistics
+
+```{r}
+#| label: tbl-desc-dep
+#| tbl-cap: "Characteristics of participants by depression status (n = 400). Continuous: mean (SD), median (Q1, Q3), range; categorical: n (%). p-values: Welch t-test and Pearson chi-square test."
+lab_list <- list(years_working ~ "Years working",
+                 phys_activity ~ "Physical activity score",
+                 obesity ~ "Obesity")
+desc_stats <- list(all_continuous2() ~ c("{mean} ({sd})", "{median} ({p25}, {p75})",
+                                         "{min}, {max}"))
+dat |>
+  select(years_working, phys_activity, obesity, depression) |>
+  tbl_summary(by = depression, type = all_continuous() ~ "continuous2",
+              statistic = desc_stats, label = lab_list,
+              digits = all_continuous() ~ 1) |>
+  add_overall() |>
+  add_p(test = list(all_continuous() ~ "t.test", all_categorical() ~ "chisq.test"),
+        pvalue_fun = label_style_pvalue(digits = 3)) |>
+  bold_labels() |>
+  as_gt() |>
+  gt_std()
+```
+
+```{r}
+#| label: tbl-desc-obese
+#| tbl-cap: "Characteristics of participants by obesity status (the effect modifier). Same statistics and tests as the table by depression status."
+dat |>
+  select(years_working, phys_activity, depression, obesity) |>
+  tbl_summary(by = obesity, type = all_continuous() ~ "continuous2",
+              statistic = desc_stats,
+              label = list(years_working ~ "Years working",
+                           phys_activity ~ "Physical activity score",
+                           depression ~ "Depression"),
+              digits = all_continuous() ~ 1) |>
+  add_overall() |>
+  add_p(test = list(all_continuous() ~ "t.test", all_categorical() ~ "chisq.test"),
+        pvalue_fun = label_style_pvalue(digits = 3)) |>
+  bold_labels() |>
+  as_gt() |>
+  gt_std()
+```
+
+```{r}
+#| include: false
+cs  <- function(g, v) tab_cont |> filter(group == g, variable == v)
+pdep <- tab_cross |> filter(depression == "depressed")
+```
+
+Of the 400 participants:
+
+- `r sum(dat$depression_num)` (`r sprintf("%.1f%%", 100 * mean(dat$depression_num))`)
+  were depressed.
+- `r sum(dat$obese_num)` (`r sprintf("%.1f%%", 100 * mean(dat$obese_num))`)
+  were obese.
+
+**By depression status (@tbl-desc-dep).**
+
+- **Physical activity:** depressed participants were clearly less active
+  (mean `r cs("depressed","phys_activity")$mean` vs
+  `r cs("not depressed","phys_activity")$mean`; p < 0.001).
+- **Years working:** depressed participants had worked slightly longer
+  (`r cs("depressed","years_working")$mean` vs
+  `r cs("not depressed","years_working")$mean` years). This difference is
+  not statistically significant (p = `r pf(t.test(years_working ~ depression, data = dat)$p.value)`).
+- **Obesity:** depression was twice as common among obese participants
+  (`r sprintf("%.1f%%", pdep$row_pct[pdep$obesity == "obese"])` vs
+  `r sprintf("%.1f%%", pdep$row_pct[pdep$obesity == "not obese"])`; p < 0.001).
+
+**By obesity status (@tbl-desc-obese).** Obese participants were less active
+(mean `r cs("obese","phys_activity")$mean` vs `r cs("not obese","phys_activity")$mean`,
+p < 0.001). Their years working were similar
+(p = `r pf(t.test(years_working ~ obesity, data = dat)$p.value)`).
+So obesity is related to both the outcome and another predictor. Its crude
+association with depression may therefore partly reflect lower activity,
+which is one reason to adjust in a multiple model.
+
+## Distributions
+
+```{r}
+#| label: fig-hist
+#| fig-cap: "Distribution of the continuous variables (n = 400)."
+fig("explore_histograms")
+```
+
+Both continuous variables lie inside their allowed ranges (@fig-hist).
+
+- **Years working:** mildly right-skewed (mean
+  `r cs("Overall","years_working")$mean`, median
+  `r cs("Overall","years_working")$median`, SD `r cs("Overall","years_working")$sd`).
+  The longest tenures (> 35 years) are sparse.
+- **Physical activity:** roughly symmetric and spread across most of the
+  scale (mean `r cs("Overall","phys_activity")$mean`, SD
+  `r cs("Overall","phys_activity")$sd`). Very few values lie below 1 or above 9.
+
+Logistic regression makes no assumption about the distribution of the
+predictors, so the skew does not call for a transformation. Sparse regions,
+however, are where single observations can have high leverage (Part D).
+
+## Group comparisons
+
+```{r}
+#| label: fig-box
+#| fig-cap: "Years working and physical activity by depression status (top) and by obesity status (bottom). Boxes show median and IQR; points are individual participants."
+#| fig-height: 7
+fig("explore_boxplots")
+```
+
+@fig-box confirms the pattern in the tables:
+
+- The activity distribution is shifted down for depressed and for obese
+  participants. The boxes overlap a lot, so activity alone separates the
+  groups only weakly.
+- Years working barely differs between groups.
+- A few depressed participants have very high activity (top right panel).
+  A few non-depressed obese participants have near-zero activity (bottom right).
+  These are flagged below.
+
+## Relationship between continuous variables
+
+```{r}
+#| label: fig-scatter
+#| fig-cap: "Years working against physical activity, coloured by obesity, with least-squares lines."
+fig("explore_scatter")
+```
+
+Years working and physical activity are essentially unrelated
+(r = `r f2(cor_test_yp$estimate)`, p = `r pf(cor_test_yp$p.value)`; @fig-scatter).
+The two fitted lines are flat and parallel, and the obese line sits lower
+(less activity at every tenure).
+
+## Categorical variables
+
+```{r}
+#| label: fig-bar
+#| fig-cap: "Frequencies of obesity and depression, and the proportion depressed within each obesity group."
+#| fig-width: 11
+fig("explore_barplots")
+```
+
+@fig-bar shows that about 3 in 10 participants are obese and about 3 in 10
+are depressed. The right panel shows the crude obesity–depression
+association: about 1 in 2 obese vs 1 in 4 non-obese participants are
+depressed.
+
+## Correlation matrix
+
+```{r}
+#| label: tbl-cor
+#| tbl-cap: "Pearson correlation matrix. Binary variables are coded 0/1, so their correlations are point-biserial."
+as_tibble(round(cor_pearson, 2), rownames = "Variable") |>
+  gt() |>
+  gt_std()
+```
+
+```{r}
+#| label: fig-cor
+#| fig-cap: "Correlation matrix as a heat map (Pearson; diagonal greyed out)."
+#| fig-width: 6.5
+fig("explore_correlation_matrix")
+```
+
+All correlations are weak (@tbl-cor, @fig-cor). The largest are:
+
+- physical activity with obesity (r = `r f2(cor_pearson["phys_activity","obese_num"])`)
+- physical activity with depression (r = `r f2(cor_pearson["phys_activity","depression_num"])`)
+- obesity with depression (r = `r f2(cor_pearson["obese_num","depression_num"])`)
+
+No pair of predictors is correlated strongly enough to cause
+multicollinearity (formally checked with VIFs in Part D). Spearman
+correlations are almost identical (saved in `output/tables/explore_correlations.csv`).
+
+## A first look at effect modification
+
+```{r}
+#| include: false
+qprop <- dat |>
+  group_by(obesity) |>
+  mutate(q = ntile(phys_activity, 5)) |>
+  group_by(obesity, q) |>
+  summarise(p = 100 * mean(depression_num), .groups = "drop")
+qp <- function(g, k) sprintf("%.0f%%", qprop$p[qprop$obesity == g & qprop$q == k])
+q_obese <- qprop |> filter(obesity == "obese") |> pull(p)
+```
+
+```{r}
+#| label: fig-prop
+#| fig-cap: "Observed proportion depressed across quintiles of each continuous predictor, separately for non-obese and obese participants."
+#| fig-width: 9
+fig("explore_proportion_depressed")
+```
+
+@fig-prop already shows the pattern that Model 2 will test.
+
+- **Non-obese participants:** depression falls steadily with activity, from
+  `r qp("not obese", 1)` in the least active fifth to `r qp("not obese", 5)`
+  in the most active fifth.
+- **Obese participants:** the proportion stays between
+  `r sprintf("%.0f%%", min(q_obese))` and `r sprintf("%.0f%%", max(q_obese))`
+  whatever the activity level.
+
+So the activity–depression association appears to depend on obesity. Years
+working shows no clear gradient in either group.
+
+## Flagged observations (recorded, no action taken)
+
+```{r}
+#| label: tbl-flags
+#| tbl-cap: "Observations flagged during exploration. Flags: duplicate record (all values identical to another row); edge value (≤ 1st or ≥ 99th percentile); unexpected profile (depressed with PA ≥ 9 and ≤ 2 years working, or not depressed while obese with PA ≤ 1 and ≥ 35 years working)."
+flag_names <- c(dup_record = "duplicate record", edge_years = "edge: years",
+                edge_pa = "edge: activity",
+                unexpected_low_risk_depressed = "unexpected: low-risk, depressed",
+                unexpected_high_risk_not_depressed = "unexpected: high-risk, not depressed",
+                tukey_years = "Tukey outlier: years", tukey_pa = "Tukey outlier: activity")
+flags |>
+  rowwise() |>
+  mutate(Reasons = paste(flag_names[names(flag_names)[unlist(c_across(all_of(names(flag_names))))]],
+                         collapse = "; ")) |>
+  ungroup() |>
+  select(id, years_working, phys_activity, obesity, depression, Reasons) |>
+  gt() |>
+  cols_label(id = "id", years_working = "Years", phys_activity = "Activity",
+             obesity = "Obesity", depression = "Depression") |>
+  gt_std()
+```
+
+Fifteen rows were flagged (@tbl-flags). None is out of range or missing,
+and there are no Tukey outliers.
+
+- **Duplicate records (ids 15 & 369, 243 & 314).** Two pairs of rows have
+  identical values. With values recorded to one decimal place this can
+  happen by chance. In real data it would prompt a check for double entry.
+- **Unexpected profiles.**
+  - Ids 396 and 397 are depressed despite having the lowest-risk profile.
+  - Ids 398 and 400 are not depressed despite having the highest-risk profile.
+  - Id 399 combines obesity with very high activity, a rare combination.
+- **Edge values.** The remaining flags are values at the edges of the
+  distributions, which are not suspicious in themselves.
+
+Following the RREAAAPP rule, nothing was changed at this stage. Whether
+these observations matter is judged in Part D by their effect on the fitted
+model, not by their values alone.
+
+# Part C: Regression analysis
+
+## Assumptions of the method
+
+Binary logistic regression assumes that each outcome follows a **Bernoulli
+(binomial, n = 1) distribution**,
+$Y_i \mid x_i \sim \text{Bernoulli}(p_i)$, independently, with
+$\text{logit}(p_i) = \log\{p_i / (1 - p_i)\} = x_i^\top\beta$.
+The variance is fixed by the mean, $\text{Var}(Y_i) = p_i(1-p_i)$. So unlike
+linear regression, there is **no assumption of normally distributed
+residuals or of constant variance**. The assumptions that do matter are
+listed in @tbl-assume and checked in Part D.
+
+```{r}
+#| label: tbl-assume
+#| tbl-cap: "Assumptions of binary logistic regression and how each is checked."
+assumptions |>
+  select(Assumption = assumption, `What it means` = what_it_means,
+         `How checked` = how_checked) |>
+  gt() |>
+  gt_std()
+```
+
+With `r epv$events` events (depressed) and at most 4 predictor terms, there
+are `r round(epv$epv_model2)` events per variable in Model 2, well above the
+usual minimum of 10 (Peduzzi et al., 1996). No coefficient has an inflated standard error and no
+fitted probability is 0 or 1, so there is no sign of separation.
+
+## Simple logistic regressions (crude associations)
+
+```{r}
+#| label: tbl-simple
+#| tbl-cap: "Simple (unadjusted) logistic regressions, one predictor per model. OR = odds ratio; 95% CI from profile likelihood."
+tab_simple |>
+  filter(term != "(Intercept)") |>
+  mutate(Predictor = term_labels[term], `OR (95% CI)` = or_ci(or, or_low, or_high),
+         p = pf(p)) |>
+  left_join(stats_simple |> select(model, aic), by = "model") |>
+  select(Predictor, β = beta, SE = se, `OR (95% CI)`, p, AIC = aic) |>
+  gt() |>
+  fmt_number(c(β, SE), decimals = 3) |>
+  fmt_number(AIC, decimals = 1) |>
+  gt_std()
+```
+
+On its own (@tbl-simple):
+
+- **Physical activity:** each additional point is associated with
+  `r sprintf("%.0f%%", 100 * (1 - row_of(tab_simple, "phys_activity")$or))`
+  lower odds of depression (`r txt_or(tab_simple, "phys_activity")`).
+- **Obesity:** obese participants have almost three times the odds of
+  depression of non-obese participants (`r txt_or(tab_simple, "obesityobese")`).
+- **Years working:** the odds rise only slightly per year
+  (`r txt_or(tab_simple, "years_working")`), about
+  `r f2(exp(10 * row_of(tab_simple, "years_working")$beta))` per 10 years.
+  This is not statistically significant.
+
+## Model 1 (main effects) and Model 2 (interaction)
+
+```{r}
+#| label: tbl-models
+#| tbl-cap: "Multiple logistic regression. Model 1: depression ~ years_working + phys_activity + obesity. Model 2 adds phys_activity × obesity. β and SE on the log-odds scale; OR with 95% profile-likelihood CI; Wald p-values."
+reg_wide <- bind_rows(tab_m1, tab_m2) |>
+  mutate(Term = factor(term_labels[term], levels = term_labels),
+         or_ci = or_ci(or, or_low, or_high), p = pf(p)) |>
+  select(model, Term, beta, se, or_ci, p) |>
+  pivot_wider(names_from = model, values_from = c(beta, se, or_ci, p),
+              names_glue = "{model}_{.value}") |>
+  arrange(Term) |>
+  select(Term, starts_with("model1"), starts_with("model2"))
+reg_wide |>
+  gt() |>
+  fmt_number(ends_with(c("_beta", "_se")), decimals = 3) |>
+  sub_missing(missing_text = "—") |>
+  tab_spanner("Model 1", starts_with("model1")) |>
+  tab_spanner("Model 2", starts_with("model2")) |>
+  cols_label(model1_beta = "β", model1_se = "SE", model1_or_ci = "OR (95% CI)",
+             model1_p = "p", model2_beta = "β", model2_se = "SE",
+             model2_or_ci = "OR (95% CI)", model2_p = "p") |>
+  tab_style(cell_text(whitespace = "nowrap"),
+            cells_body(columns = c(model1_or_ci, model2_or_ci))) |>
+  gt_std() |>
+  opt_table_font(size = px(12))
+```
+
+```{r}
+#| label: tbl-fit
+#| tbl-cap: "Model fit and comparison. LR test vs null = likelihood-ratio test against the intercept-only model; AUC = area under the ROC curve."
+fit2 <- tab_fit |> filter(model %in% c("model1", "model2"))
+fmt_fit <- function(m) {
+  r <- fit2 |> filter(model == m)
+  c(sprintf("%d", r$n), sprintf("%.1f", r$loglik), sprintf("%.1f", r$deviance),
+    sprintf("%.2f (%d df), p %s", r$lr_chisq, r$lr_df,
+            ifelse(r$lr_p < 0.001, "< 0.001", sprintf("= %.3f", r$lr_p))),
+    sprintf("%.1f", r$aic), sprintf("%.1f", r$bic),
+    sprintf("%.3f", r$r2_mcfadden), sprintf("%.3f", r$r2_coxsnell),
+    sprintf("%.3f", r$r2_nagelkerke), sprintf("%.3f", r$r2_tjur),
+    sprintf("%.3f", r$auc))
+}
+tibble(
+  Statistic = c("n", "Log-likelihood", "Residual deviance", "LR test vs null",
+                "AIC", "BIC", "McFadden R²", "Cox–Snell R²", "Nagelkerke R²",
+                "Tjur R²", "AUC"),
+  `Model 1` = fmt_fit("model1"), `Model 2` = fmt_fit("model2")
+) |>
+  gt() |>
+  tab_source_note(sprintf(
+    "Model 2 vs Model 1: LR χ² = %.2f, df = %d, p = %s; ΔAIC = %.1f.",
+    tab_lrt$lr_chisq, tab_lrt$df, pf(tab_lrt$p), tab_lrt$delta_aic)) |>
+  gt_std()
+```
+
+**Model 1** (@tbl-models) estimates each predictor's association with
+depression after adjusting for the other two.
+
+- **Physical activity** stays strongly protective:
+  `r txt_or(tab_m1, "phys_activity")` per point. That is about
+  `r sprintf("%.0f%%", 100 * (1 - row_of(tab_m1, "phys_activity")$or))` lower
+  odds for each extra point, holding years working and obesity constant.
+- **Obesity:** obese participants have about twice the odds of depression
+  (`r txt_or(tab_m1, "obesityobese")`). This is smaller than the crude OR of
+  `r f2(row_of(tab_simple, "obesityobese")$or)`, because part of the crude
+  obesity effect ran through lower physical activity.
+- **Years working** is not significant (`r txt_or(tab_m1, "years_working")`).
+
+Against the hypotheses: H2 and H3 are supported (reject H₀), but H1 is not.
+
+**Model 2** adds the interaction term. The interaction is statistically
+significant (`r txt_or(tab_m2, "phys_activity:obesityobese")`). The
+likelihood-ratio test comparing the two models agrees:
+χ² = `r f2(tab_lrt$lr_chisq)` on `r tab_lrt$df` df, p = `r pf(tab_lrt$p)`.
+**H4 is supported:** the association between physical activity and
+depression differs by obesity status.
+
+In Model 2 the coefficients of the interacting terms change meaning, so
+they cannot be read on their own.
+
+- **"Physical activity"** (`r txt_or(tab_m2, "phys_activity")`) is now the
+  effect of activity **among non-obese participants only**.
+- **"Obesity"** (`r txt_or(tab_m2, "obesityobese")`) is the obese vs
+  non-obese contrast **at an activity score of 0**. Almost no one has that
+  score, so this term is not interpretable by itself. Its OR below 1 does
+  not mean obesity is protective.
+
+@tbl-cond gives the effects that are meaningful.
+
+```{r}
+#| label: tbl-cond
+#| tbl-cap: "Effects implied by Model 2 within each group (linear combinations of coefficients; Wald 95% CI)."
+tab_cond |>
+  mutate(`OR (95% CI)` = or_ci(or, or_low, or_high), p = pf(p)) |>
+  select(Effect = effect, β = beta, SE = se, `OR (95% CI)`, p) |>
+  gt() |>
+  fmt_number(c(β, SE), decimals = 3) |>
+  gt_std()
+```
+
+```{r}
+#| include: false
+c_no  <- tab_cond[1, ]; c_ob <- tab_cond[2, ]
+c_lo  <- tab_cond[3, ]; c_mid <- tab_cond[4, ]; c_hi <- tab_cond[5, ]
+```
+
+@tbl-cond shows two things.
+
+**Physical activity by obesity group.**
+
+- **Non-obese:** each additional activity point reduces the odds of
+  depression by about `r sprintf("%.0f%%", 100 * (1 - c_no$or))`
+  (OR `r f2(c_no$or)`, 95% CI `r f2(c_no$or_low)`–`r f2(c_no$or_high)`).
+- **Obese:** there is essentially no association
+  (OR `r f2(c_ob$or)`, 95% CI `r f2(c_ob$or_low)`–`r f2(c_ob$or_high)`).
+  The interval is compatible with anything from a modest benefit to a modest
+  harm.
+
+**Obesity at different activity levels.** The obesity "effect" grows as
+activity increases. Obese people do not get worse with exercise; non-obese
+people benefit from it while obese people do not.
+
+- At low activity (2.5): OR `r f2(c_lo$or)`, not significant
+  (p = `r pf(c_lo$p)`).
+- At the sample mean (`r sub(".*= ", "", c_mid$effect)`): OR `r f2(c_mid$or)`.
+- At high activity (7.5): OR `r f2(c_hi$or)`, with a very wide CI because
+  few obese participants are that active.
+
+**Model comparison (@tbl-fit).** Model 2 fits better on every likelihood-based
+criterion:
+
+- AIC falls by `r f2(-tab_lrt$delta_aic)` points, and BIC also falls.
+- Nagelkerke R² (Nagelkerke, 1991; see also Tjur, 2009) rises from `r f2(fit2$r2_nagelkerke[1])` to
+  `r f2(fit2$r2_nagelkerke[2])`.
+
+Discrimination barely changes: AUC is `r sprintf("%.3f", fit2$auc[1])` vs
+`r sprintf("%.3f", fit2$auc[2])`. So the interaction improves how well predicted
+probabilities match observed risk in each group (see also Part D), not how
+well the model ranks individuals. Both models explain only a modest share of
+the variation, which is typical for a binary health outcome with three
+predictors. **Model 2 is the preferred model** and is the one checked in
+Part D.
+
+# Part D: Model checking
+
+## Linearity in the logit
+
+```{r}
+#| label: tbl-bt
+#| tbl-cap: "Box–Tidwell test: x·ln(x) terms added to Model 1 (x + 1 used so the log is defined near 0). A significant term indicates a non-linear logit."
+tab_bt |>
+  select(Term = term, β = beta, SE = se, z, p, Conclusion = conclusion) |>
+  mutate(p = pf(p)) |>
+  gt() |>
+  fmt_number(c(β, SE, z), decimals = 3) |>
+  gt_std()
+```
+
+```{r}
+#| label: fig-linearity
+#| fig-cap: "Empirical log-odds of depression in deciles of each continuous predictor, with a loess smoother (blue) and a straight line (dashed)."
+#| fig-width: 9
+fig("diag_linearity_logit")
+```
+
+The Box–Tidwell terms (Box & Tidwell, 1962) are not significant for either variable (@tbl-bt). In
+@fig-linearity:
+
+- **Physical activity:** the empirical log-odds fall close to a straight line.
+- **Years working:** the points are noisy, with a slight upturn at the
+  longest tenures.
+
+That upturn matches the borderline quadratic term in @tbl-omitted
+(p = `r pf(tab_left_out$p[1])`). It is not strong enough to reject linearity,
+so years working is kept linear. The sensitivity analysis revisits this.
+**The linearity-in-the-logit assumption is reasonable.**
+
+## Independence
+
+Independence is a design assumption. Each participant contributes one
+record, and there is no clustering (no workplaces, households or repeated
+measures), so observations are independent by construction.
+
+As an extra check, a runs test on the sign of the residuals in row order gave
+`r tab_runs$runs` runs against `r round(tab_runs$expected)` expected
+(z = `r f2(tab_runs$z)`, p = `r pf(tab_runs$p)`). This needs care:
+
+- In logistic regression the sign of a residual is just the outcome (positive
+  if depressed). So this is really a runs test on the order of the outcomes
+  in the file.
+- The test only means something if row order carries information, such as
+  time of interview, site or interviewer. Here `id` is an arbitrary
+  simulation index.
+- When the outcome column is shuffled at random, about 1% of orderings give
+  p < 0.01. So this result is a chance finding, not evidence of dependence.
+
+@fig-index shows no trend or clustering of residuals across rows.
+
+```{r}
+#| label: fig-index
+#| fig-cap: "Standardised Pearson residuals of Model 2 by row order. Dashed lines at ±2, dotted at ±3. The two bands reflect the binary outcome."
+fig("diag_residuals_index")
+```
+
+## Multicollinearity
+
+```{r}
+#| label: tbl-vif
+#| tbl-cap: "Variance inflation factors. Model 2 is shown with raw and with mean-centred physical activity."
+tab_vif |>
+  mutate(term = str_replace(term, "pa_c", "phys_activity (centred)")) |>
+  select(Model = model, Term = term, VIF = vif, Assessment = flag) |>
+  gt(groupname_col = "Model") |>
+  fmt_number(VIF, decimals = 2) |>
+  gt_std()
+```
+
+There is no multicollinearity among the predictors themselves: all VIFs in
+Model 1 are close to 1 (@tbl-vif).
+
+In Model 2 the VIFs of `obesity` and of the interaction are about
+`r round(max(tab_vif$vif[tab_vif$model == "Model 2 (raw)"]))`. This is
+**structural** collinearity. The product term phys_activity × obese is
+naturally correlated with the obesity dummy when activity is measured from 0.
+
+- Centring physical activity at its mean brings every VIF below 2.
+- Centring leaves the interaction coefficient, its test and the model fit
+  unchanged. It only moves the point where the "obesity" main effect is
+  evaluated.
+
+So this is a feature of the parameterisation, not a problem with the data.
+
+## Goodness of fit and calibration
+
+```{r}
+#| label: tbl-hl
+#| tbl-cap: "Hosmer–Lemeshow goodness-of-fit test (10 groups of predicted risk). A large p-value indicates no evidence of poor fit."
+tab_hl |>
+  mutate(p = pf(p)) |>
+  gt() |>
+  cols_label(model = "Model", chisq = "χ²", df = "df") |>
+  fmt_number(chisq, decimals = 2) |>
+  gt_std()
+```
+
+```{r}
+#| label: fig-calib
+#| layout-ncol: 2
+#| fig-cap: "Model 2 fit."
+#| fig-subcap:
+#|   - "Calibration: observed vs predicted risk in deciles (bars = 95% CI)."
+#|   - "Binned residuals: mean residual in 20 bins of fitted probability, with ±2 SE bands."
+fig("diag_calibration")
+fig("diag_binned_residuals")
+```
+
+Model 2 fits the data well.
+
+- The Hosmer–Lemeshow test (Hosmer & Lemeshow, 1980) gives no evidence of lack of fit
+  (p = `r pf(tab_hl$p[2])`; @tbl-hl). Model 1 also passes (p = `r pf(tab_hl$p[1])`),
+  but with a noticeably worse χ², consistent with its missing interaction.
+- Observed proportions follow the diagonal across the range of predicted
+  risk (@fig-calib-1).
+- `r sum(abs(binres$resid) > binres$band)` of `r nrow(binres)` binned
+  residuals (Gelman & Hill, 2007) fall outside the ±2 SE bands, against about 1 expected by chance
+  (@fig-calib-2).
+
+## What the model left out
+
+```{r}
+#| label: tbl-omitted
+#| tbl-cap: "Likelihood-ratio tests for terms not in Model 2, each added on its own. ΔAIC < 0 favours adding the term."
+tab_left_out |>
+  mutate(p = pf(p)) |>
+  gt() |>
+  cols_label(added_term = "Term added to Model 2", lr_chisq = "LR χ²", df = "df",
+             delta_aic = "ΔAIC") |>
+  fmt_number(c(lr_chisq, delta_aic), decimals = 2) |>
+  gt_std()
+```
+
+None of the candidate omitted terms improves Model 2 significantly (@tbl-omitted).
+
+- Neither predictor needs curvature, apart from the borderline quadratic
+  for years working (p = `r pf(tab_left_out$p[1])`, ΔAIC = `r f2(tab_left_out$delta_aic[1])`).
+- Obesity does not modify the effect of years working.
+- Years working and activity do not interact.
+
+The one interaction in the model is the one the hypotheses called for.
+Variables that were not measured, such as age, sex, income or chronic
+illness, are an omission no test can detect. They are discussed as a
+limitation.
+
+## Outliers, leverage and influential observations
+
+```{r}
+#| label: tbl-infl-counts
+#| tbl-cap: "Number of observations exceeding each diagnostic cut-off (Model 2; n = 400, p = 5 coefficients)."
+tab_counts |>
+  select(Criterion = criterion, `Cut-off` = cutoff, `n observations` = n_obs) |>
+  gt() |>
+  gt_std()
+```
+
+```{r}
+#| label: tbl-infl
+#| tbl-cap: "Observations meeting at least three of the four criteria (|standardised Pearson residual| > 2, leverage > 2p/n, Cook's D > 4/n, any |DFBETAS| > 2/√n), ordered by Cook's distance. 'Most affected' = coefficient with the largest |DFBETAS|."
+dfb_lab <- c(dfb_intercept = "Intercept", dfb_years = "Years working",
+             dfb_pa = "Physical activity", dfb_obese = "Obese",
+             dfb_pa_x_obese = "PA × obese")
+infl_top <- tab_infl |>
+  filter(n_criteria >= 3) |>
+  rowwise() |>
+  mutate(most = dfb_lab[names(dfb_lab)[which.max(abs(c_across(all_of(names(dfb_lab)))))]]) |>
+  ungroup()
+infl_top |>
+  select(id, years_working, phys_activity, obesity, depression, fitted,
+         std_pear, leverage, cooks, max_abs_dfb, most) |>
+  gt() |>
+  cols_label(id = "id", years_working = "Years", phys_activity = "Activity",
+             obesity = "Obesity", depression = "Depression",
+             fitted = "Predicted P", std_pear = "Std. residual",
+             leverage = "Leverage", cooks = "Cook's D",
+             max_abs_dfb = "max |DFBETAS|", most = "Most affected") |>
+  fmt_number(c(fitted, std_pear, leverage, cooks, max_abs_dfb), decimals = 3) |>
+  gt_std()
+```
+
+```{r}
+#| label: fig-influence
+#| fig-cap: "Influence plot for Model 2: leverage against standardised Pearson residual, bubble area proportional to Cook's distance."
+#| fig-width: 8
+fig("diag_influence_plot")
+```
+
+```{r}
+#| label: fig-cook-dfb
+#| layout-ncol: 2
+#| fig-cap: "Case-deletion diagnostics for Model 2."
+#| fig-subcap:
+#|   - "Cook's distance by observation (dashed line = 4/n)."
+#|   - "DFBETAS for each coefficient (dashed lines = ±2/√n)."
+fig("diag_cooks_distance")
+fig("diag_dfbetas")
+```
+
+```{r}
+#| include: false
+r396 <- infl |> filter(id == 396)
+top_ids <- infl_top$id
+planted_found <- all(396:400 %in% top_ids)
+real_misfits <- infl_top |> filter(!id %in% 396:400, depression == "depressed",
+                                   obesity == "not obese", phys_activity >= 7)
+```
+
+Residuals, leverage, Cook's distance and DFBETAS were computed following
+Pregibon (1981), Cook (1977) and Belsley et al. (1980). The common cut-offs
+flag many observations (@tbl-infl-counts). This is
+expected: with 400 cases, a 4/n or 2/√n rule flags several by chance. The
+useful information is in the cases that meet several criteria at once:
+`r nrow(infl_top)` observations meet at least three (@tbl-infl).
+
+- **Ids 396 and 397 (large residuals).** These very active, new, non-obese
+  workers are depressed, although the model gives them only about a 4%
+  chance (std. residual ≈ `r round(r396$std_pear, 1)`). They have the largest
+  Cook's distances. Their DFBETAS are largest for the physical-activity
+  slope: they make activity look **less** protective than it would otherwise
+  appear. They also lower the interaction estimate, because they weaken the
+  very slope that the interaction contrasts.
+- **Ids 398, 399 and 400 (high leverage).** These obese participants have
+  extreme activity values and the longest tenures. Their residuals are
+  moderate, because their outcomes are only somewhat unexpected under
+  Model 2. Their position in a sparse corner of the data gives them leverage,
+  so they pull on the years-working, obesity and interaction terms.
+  - 398 and 400 (inactive, not depressed) push the interaction **up**.
+  - 399 (very active, not depressed) pushes it **down**.
+
+  Because the planted cases act in opposite directions, their net effect on
+  the conclusions is not obvious from the diagnostics alone. The sensitivity
+  fit in Part E measures it.
+- **Genuine misfits.** Ids `r paste(real_misfits$id, collapse = ", ")` are
+  non-obese, active, depressed participants. They are not planted. They are
+  the "surprising" cases any real dataset contains.
+
+**Check against the known truth.** The five planted cases documented in
+Part A `r ifelse(planted_found, "are all", "are not all")` among the
+observations meeting three or more criteria. They take the top positions by
+Cook's distance (396, 397) and by leverage (399, 398, 400). So the
+diagnostics recover the observations that were planted to contradict the
+model, which shows that they work as intended.
+
+**Remedial measures.** All flagged values are valid and in range, so there is
+no basis for deleting or correcting them. Deleting cases because they do not
+fit the model would bias the estimates towards the model. The appropriate
+response is to:
+
+1. Verify the records at source (in real data: re-check the questionnaires).
+2. Report the main model on all 400 observations.
+3. Run a **sensitivity analysis**: refit Model 2 without the most influential
+   observations and see whether the conclusions change (Part E).
+4. Consider a quadratic term for years working as a second sensitivity check.
+
+## Summary of model checking
+
+```{r}
+#| label: tbl-check-summary
+#| tbl-cap: "Summary of the model checks for Model 2."
+tribble(
+  ~Assumption, ~Result, ~Verdict,
+  "Binary outcome", "Two levels, 30% events, EPV ≈ 30", "Met",
+  "Independence", sprintf("By design; runs test p = %s (row order arbitrary)", pf(tab_runs$p)), "Met (design)",
+  "Linearity in the logit", sprintf("Box–Tidwell p = %s and %s", pf(tab_bt$p[1]), pf(tab_bt$p[2])), "Met",
+  "Multicollinearity", "VIF ≈ 1 (Model 1); structural only in Model 2, < 2 after centring", "Met",
+  "Goodness of fit", sprintf("Hosmer–Lemeshow p = %s; 0 of 20 binned residuals outside band", pf(tab_hl$p[2])), "Met",
+  "Specification", sprintf("No omitted term significant (years² p = %s)", pf(tab_left_out$p[1])), "Met (borderline curvature)",
+  "Influential observations", sprintf("%d obs meet ≥ 3 criteria; max Cook's D = %.3f", nrow(infl_top), max(infl$cooks)), "Present: sensitivity analysis"
+) |>
+  gt() |>
+  gt_std()
+```
+
+None of the Cook's distances comes close to 1, so no single observation
+dominates the fit. Even so, a few observations have a noticeable pull on the
+activity and interaction terms, which the sensitivity analysis in Part E
+quantifies.
+
+# Part E: Results presentation and interpretation
+
+```{r}
+#| include: false
+rk <- function(pa, ob) risk |> filter(phys_activity == pa, obesity == ob)
+rdf <- function(i) risk_diff[i, ]
+pct <- function(x) sprintf("%.0f%%", 100 * x)
+pp  <- function(x) sprintf("%.0f", 100 * x)   # percentage points
+sens <- function(i) tab_sens[i, ]
+```
+
+The regression tables required by the brief appear in Part C:
+
+- @tbl-models: coefficients, standard errors, p-values, odds ratios and 95% CIs.
+- @tbl-fit: AIC, BIC, pseudo-R² and the likelihood-ratio tests.
+
+This part turns those numbers into figures and statements a reader can use,
+following the recommendations of Knol and VanderWeele (2012) for presenting
+effect modification. Those recommendations are to report the effect of the
+exposure **within each stratum** of the modifier, and to show absolute risks
+as well as odds ratios.
+
+## Interaction plot
+
+```{r}
+#| label: fig-interaction
+#| fig-cap: "Predicted probability of depression across physical activity scores for non-obese and obese participants (Model 2, years working held at the sample mean). Shaded bands are 95% confidence intervals; ticks on the x-axis show observed scores."
+#| fig-width: 8
+fig("present_interaction_plot")
+```
+
+@fig-interaction is the central result of the report.
+
+**Non-obese participants.** The predicted probability of depression falls
+steeply with physical activity:
+
+- about `r pct(rk(2, "not obese")$p)` at a score of 2
+- `r pct(rk(5, "not obese")$p)` at 5
+- `r pct(rk(8, "not obese")$p)` at 8
+
+**Obese participants.** The line is almost flat, staying between about
+`r pct(min(pred$p[pred$model == "Model 2: with interaction" & pred$obesity == "obese"]))`
+and `r pct(max(pred$p[pred$model == "Model 2: with interaction" & pred$obesity == "obese"]))`
+across the whole observed range.
+
+The two lines cross at low activity (around a score of 2), where both groups
+have the same risk. The gap opens as activity increases, so **the excess
+risk of depression in obese adults is concentrated among the physically
+active.** That does not mean activity is harmful for obese adults. It means
+they do not appear to gain the benefit that non-obese adults gain.
+
+The obese band is wide at both ends of the activity scale because few obese
+participants have very low or very high scores (see the ticks). Predictions
+there are imprecise.
+
+```{r}
+#| label: fig-int-cmp
+#| fig-cap: "The same predictions from Model 1 (no interaction) and Model 2 (with interaction). Model 1 imposes the same activity effect in both groups."
+#| fig-width: 10
+fig("present_interaction_m1_vs_m2")
+```
+
+@fig-int-cmp shows what goes wrong without the interaction. Model 1 forces
+both groups to share one activity slope, a compromise OR of
+`r f2(row_of(tab_m1, "phys_activity")$or)` per point. As a result it gets
+both groups wrong:
+
+- For obese adults, it **overstates** the benefit of activity. It predicts a
+  fall from about 70% to 20% that the data do not support.
+- For non-obese adults, it **understates** the benefit.
+
+A public-health message based on Model 1 ("more activity lowers depression
+risk for everyone") would be misleading for the obese subgroup.
+
+## Odds ratios at a glance
+
+```{r}
+#| label: fig-forest
+#| fig-cap: "Odds ratios (95% CI, log scale) for each predictor: crude, adjusted (Model 1), and within obesity groups (Model 2)."
+#| fig-width: 9.5
+#| fig-height: 6
+fig("present_forest_plot")
+```
+
+@fig-forest brings the odds ratios together. Moving from crude to adjusted
+estimates changes little for physical activity, but reduces the obesity OR,
+because some of the crude obesity effect ran through lower activity. The
+Model 2 rows then split each "average" adjusted effect into its
+group-specific parts:
+
+- **Activity:** the Model 1 OR of
+  `r f2(row_of(tab_m1, "phys_activity")$or)` is an average of a clear benefit
+  in non-obese adults (`r f2(tab_cond$or[1])`) and none in obese adults
+  (`r f2(tab_cond$or[2])`).
+- **Obesity:** the Model 1 OR of `r f2(row_of(tab_m1, "obesityobese")$or)`
+  is an average of no difference at low activity and a large difference at
+  high activity.
+
+## Practical significance
+
+```{r}
+#| label: tbl-risk
+#| tbl-cap: "Predicted probability of depression (95% CI) for typical profiles, from Model 2 with years working at the sample mean. Activity scores 2, 5 and 8 represent low, average and high activity."
+risk |>
+  mutate(est = sprintf("%.1f%% (%.1f–%.1f)", 100 * p, 100 * lo, 100 * hi)) |>
+  select(phys_activity, obesity, est) |>
+  pivot_wider(names_from = obesity, values_from = est) |>
+  gt() |>
+  cols_label(phys_activity = "Physical activity score",
+             `not obese` = "Not obese", obese = "Obese") |>
+  tab_spanner("Predicted probability of depression (95% CI)", c(`not obese`, obese)) |>
+  gt_std()
+```
+
+```{r}
+#| label: tbl-rd
+#| tbl-cap: "Differences in predicted probability (percentage points), with 95% intervals from 10,000 simulations of the Model 2 coefficients."
+risk_diff |>
+  mutate(est = sprintf("%+.1f (%+.1f to %+.1f)", 100 * rd, 100 * rd_lo, 100 * rd_hi)) |>
+  select(Comparison = comparison, `Difference, percentage points (95% CI)` = est) |>
+  gt() |>
+  gt_std()
+```
+
+Odds ratios are hard to judge on their own, so @tbl-risk and @tbl-rd give
+the same results as absolute risks.
+
+- **Non-obese workers:** moving from low (2) to high (8) activity is
+  associated with a drop in the probability of depression of about
+  **`r pp(-rdf(4)$rd)` percentage points**
+  (from `r pct(rk(2, "not obese")$p)` to `r pct(rk(8, "not obese")$p)`).
+  That is a large difference: roughly 4 in 10 fewer cases for every 10 people
+  who move from inactive to active.
+- **Obese workers:** the same change in activity is associated with almost
+  no difference (`r sprintf("%+.0f", 100 * rdf(5)$rd)` points; 95% CI
+  `r sprintf("%+.0f", 100 * rdf(5)$rd_lo)` to `r sprintf("%+.0f", 100 * rdf(5)$rd_hi)`).
+  The CI is wide, so a modest benefit cannot be ruled out.
+- **Obese vs non-obese:** at average activity, obese workers have about
+  **`r pp(rdf(2)$rd)` percentage points** higher risk. At high activity the gap
+  widens to `r pp(rdf(3)$rd)` points.
+
+**Years working.** The association is small: about
+`r f2(exp(10 * row_of(tab_m2, "years_working")$beta))` times the odds per
+10 years. It is not statistically significant in the main analysis. Its
+practical importance is minor compared with activity and obesity.
+
+**Implications if confirmed in real data.**
+
+- Promoting physical activity could substantially lower depression in
+  non-obese workers.
+- Obese workers may need **different or additional** support, such as
+  weight-stigma-free exercise settings, activities adapted to mobility limits,
+  or combined physical and psychological interventions, rather than a generic
+  "be more active" message.
+
+These are associations from cross-sectional data, not effects of
+intervening (see Limitations).
+
+## Comparing the models with and without the interaction
+
+| Criterion | Model 1 | Model 2 | Favours |
+|---|---|---|---|
+| AIC | `r sprintf("%.1f", fit2$aic[1])` | `r sprintf("%.1f", fit2$aic[2])` | Model 2 |
+| BIC | `r sprintf("%.1f", fit2$bic[1])` | `r sprintf("%.1f", fit2$bic[2])` | Model 2 |
+| LR test, Model 2 vs Model 1 | | χ² = `r f2(tab_lrt$lr_chisq)`, p = `r pf(tab_lrt$p)` | Model 2 |
+| Nagelkerke R² | `r sprintf("%.3f", fit2$r2_nagelkerke[1])` | `r sprintf("%.3f", fit2$r2_nagelkerke[2])` | Model 2 |
+| Hosmer–Lemeshow p | `r pf(tab_hl$p[1])` | `r pf(tab_hl$p[2])` | Model 2 |
+| AUC | `r sprintf("%.3f", fit2$auc[1])` | `r sprintf("%.3f", fit2$auc[2])` | No real difference |
+
+: Model 1 vs Model 2 on fit and discrimination. {#tbl-compare}
+
+Every likelihood-based criterion favours Model 2 (@tbl-compare). Even BIC,
+which penalises extra parameters heavily, is lower for Model 2. Calibration
+also improves, with a smaller Hosmer–Lemeshow χ².
+
+The AUC is essentially unchanged. This is a useful lesson: the interaction
+adds little to the model's ability to **rank** individuals by risk. Its value
+lies in **describing** the risk correctly within each group, which is exactly
+what matters for the research question.
+
+Both models explain a modest share of the variation (pseudo-R² well below
+0.2). Most of the variation in depression lies in factors this model does
+not include, which is typical for a single binary health outcome with three
+predictors.
+
+## Sensitivity analysis
+
+```{r}
+#| label: tbl-sens
+#| tbl-cap: "Sensitivity analysis of Model 2. S1 removes the 13 observations meeting at least three influence criteria; S2 removes only the five planted cases; S3 adds a quadratic term for years working. AIC is comparable only between fits on the same data (Main and S3)."
+tab_sens |>
+  mutate(
+    int  = sprintf("%.2f (p %s)", or_int, ifelse(p_int < 0.001, "< 0.001", sprintf("= %.3f", p_int))),
+    nonob = or_ci(or_pa_nonob, or_pa_nonob_lo, or_pa_nonob_hi),
+    ob    = or_ci(or_pa_ob, or_pa_ob_lo, or_pa_ob_hi),
+    obm   = sprintf("%.2f", or_ob_mean),
+    yrs   = if_else(str_detect(analysis, "quadratic"), "quadratic (see text)",
+                    sprintf("%.3f (p = %.3f)", or_years, p_years))
+  ) |>
+  select(Analysis = analysis, n, `Interaction OR (p)` = int,
+         `Activity OR, not obese` = nonob, `Activity OR, obese` = ob,
+         `Obese vs not, at mean activity` = obm, `Years working OR (p)` = yrs,
+         AIC = aic) |>
+  gt() |>
+  fmt_number(AIC, decimals = 1) |>
+  tab_source_note(sprintf(
+    "True values: interaction OR 1.57; activity OR 0.61 (not obese) and 0.95 (obese); years OR 1.03. Leave-one-out: interaction β ranged %.3f–%.3f across 400 refits; all p < %.2f.",
+    tab_loo$min_beta, tab_loo$max_beta, ceiling(tab_loo$max_p * 100) / 100)) |>
+  gt_std()
+```
+
+```{r}
+#| label: fig-sens
+#| fig-cap: "Odds ratio per physical-activity point in each group, across the sensitivity analyses. Dotted lines mark the true simulation values."
+#| fig-width: 8.5
+fig("present_sensitivity")
+```
+
+The sensitivity analyses ask whether the conclusions depend on a few
+observations or on the modelling choices (@tbl-sens, @fig-sens).
+
+- **The interaction is robust.**
+  - It stays statistically significant in every analysis.
+  - Removing each observation one at a time (400 refits) moves the
+    interaction coefficient only between `r sprintf("%.3f", tab_loo$min_beta)`
+    and `r sprintf("%.3f", tab_loo$max_beta)`, against
+    `r sprintf("%.3f", sens(1)$beta_int)` in the main fit.
+  - No single observation can remove the finding.
+  - The activity effect in obese participants is close to 1 in every
+    analysis.
+- **Removing all influential points (S1) exaggerates the effects.** Without
+  the 13 flagged observations:
+  - The interaction OR rises to `r f2(sens(2)$or_int)` and the non-obese
+    activity OR falls to `r f2(sens(2)$or_pa_nonob)`.
+  - Both overshoot the true values (1.57 and 0.61).
+  - This is the expected result of deleting cases **because they do not fit**:
+    the remaining data agree with the model more than reality does. S1
+    therefore likely overstates the effects; it is not a better estimate.
+- **Removing only the planted cases (S2) moves the estimates towards the
+  truth.** The interaction OR becomes `r f2(sens(3)$or_int)` and the non-obese
+  activity OR `r f2(sens(3)$or_pa_nonob)`. This confirms that the five
+  planted observations biased the main estimates towards a weaker
+  interaction. In a real study we would not know which cases were "wrong",
+  which is why the main analysis keeps them all.
+- **A quadratic term for years working (S3)** leaves the activity and
+  obesity results unchanged. It does not significantly improve the fit
+  (Part D).
+- **Years working is fragile.** It is not significant in the main analysis
+  (p = `r pf(sens(1)$p_years)`), but becomes significant when influential
+  observations are removed:
+  - p = `r pf(sens(2)$p_years)` in S1
+  - p = `r pf(sens(3)$p_years)` in S2
+
+  Its true effect is real but small (OR 1.03 per year). The main conclusion
+  for H1 should therefore read **"not demonstrated"**, not "no association".
+
+## How well did the analysis recover the truth?
+
+```{r}
+#| label: tbl-truth-est
+#| tbl-cap: "True simulation parameters compared with the Model 2 estimates (log-odds scale; 95% profile-likelihood CI)."
+truth_tab |>
+  mutate(Term = term_labels[term],
+         ci = sprintf("%.3f to %.3f", ci_low, ci_high),
+         covered = if_else(covered, "Yes", "No")) |>
+  select(Term, `True β` = true_beta, `Estimate` = estimate, SE = se,
+         `95% CI` = ci, `Truth inside CI` = covered, `Estimate − truth` = bias) |>
+  gt() |>
+  fmt_number(c(`True β`, Estimate, SE, `Estimate − truth`), decimals = 3) |>
+  gt_std()
+```
+
+Because the data were simulated, the estimates can be compared with the
+true values (@tbl-truth-est). All five true coefficients lie inside their
+95% confidence intervals.
+
+The estimates are pulled somewhat towards zero:
+
+- interaction `r sprintf("%.2f", truth_tab$estimate[5])` vs 0.45
+- non-obese activity slope `r sprintf("%.2f", truth_tab$estimate[3])` vs -0.50
+
+The sensitivity analysis shows this is partly caused by the planted cases
+and partly ordinary sampling variability. With n = 400 and about 120 events,
+the interaction is estimated with a standard error of about
+`r sprintf("%.2f", truth_tab$se[5])`. That is why the first simulation, with a
+smaller interaction, failed to detect it (Part A).
+
+## Assumption checks: summary and actions taken
+
+No assumption of logistic regression was violated (Part D, @tbl-check-summary).
+Four points needed judgement:
+
+1. **Runs test (p = `r pf(tab_runs$p)`).** In logistic regression this test
+   checks only the order of outcomes in the file. Row order is arbitrary
+   here, so independence rests on the design. No action was taken.
+2. **Structural collinearity in Model 2 (VIF ≈ `r round(max(tab_vif$vif[tab_vif$model == "Model 2 (raw)"]))`).**
+   This is caused by the product term. Centring physical activity removes it
+   without changing the interaction estimate or its test. The uncentred model
+   is kept for interpretability, with a warning that the obesity main effect
+   refers to activity = 0.
+3. **Borderline curvature in years working (p = `r pf(tab_left_out$p[1])`).**
+   This was tested in sensitivity analysis S3 and has no effect on the main
+   conclusions.
+4. **Influential observations.** See the next section.
+
+## Influential points and their impact
+
+Thirteen observations met three or more influence criteria. None had a
+Cook's distance anywhere near 1. Nine of them fall into two clear groups; the
+other four (ids 79, 80, 88, 368) have moderate residuals combined with above-average
+leverage and a smaller pull on the coefficients (max |DFBETAS| below 0.2).
+
+**Large-residual cases.** These are non-obese, active, depressed
+participants (ids 396, 397, 55, 256, 10, 342). They mainly weaken the
+non-obese activity slope and, through it, the interaction.
+
+**High-leverage cases.** These are obese participants at the extremes of
+activity and tenure (ids 398, 399, 400). They pull the interaction in
+opposite directions:
+
+- 398 and 400 push it up.
+- 399 pushes it down.
+
+**Impact on the conclusions:**
+
+- With all of them removed (S1) the effects become stronger, but the
+  conclusions do not change.
+- No single observation changes the interaction by more than about
+  `r sprintf("%.0f%%", 100 * max(abs(c(tab_loo$min_beta, tab_loo$max_beta) - sens(1)$beta_int)) / sens(1)$beta_int)`
+  of its value.
+
+The values are all plausible and in range, so **the main analysis keeps
+every observation**. In a real study the next step would be to check these
+records against the source questionnaires.
+
+## Limitations
+
+1. **Simulated data.** The dataset was generated from a known model, so the
+   model is correctly specified by construction. Real data would contain
+   confounders, measurement error and missing values that are absent here.
+   The analysis demonstrates the method; it does not describe a real
+   population.
+2. **Cross-sectional design and reverse causation.** Depression can reduce
+   physical activity and promote weight gain as easily as the reverse
+   (Luppino et al., 2010). Odds ratios here are associations, not causal
+   effects.
+3. **Unmeasured confounding.** Age, sex, socioeconomic status, job type,
+   chronic illness, sleep and social support could confound all three
+   associations. None were measured.
+4. **Measurement.**
+   - Obesity is a dichotomy. Cutting BMI at 30 discards information and
+     treats BMI 29.9 and 30.1 as different groups.
+   - The physical activity score is a single 0–10 measure of unknown validity.
+   - Depression is binary, which loses the severity information a symptom
+     score would carry.
+5. **Precision for the interaction.** Even with ~90% design power, the
+   interaction OR has a wide confidence interval
+   (`r or_ci(row_of(tab_m2, "phys_activity:obesityobese")$or, row_of(tab_m2, "phys_activity:obesityobese")$or_low, row_of(tab_m2, "phys_activity:obesityobese")$or_high)`).
+   Within-group effects at extreme activity levels rest on few obese
+   participants.
+6. **Years working is under-powered.** A true but small effect
+   (OR 1.03 per year) was not detected reliably.
+7. **Multiple testing.** Many tests and diagnostics were run. The main
+   hypotheses were pre-specified (H1–H4), but secondary p-values should be
+   read as descriptive.
+8. **Planted cases.** These are artificial by design. Real influential cases
+   rarely announce themselves so clearly.
+
+## Suggestions for improvement
+
+- **Design:** a larger or longitudinal design (repeated measures of activity,
+  weight and depression) to establish temporal order and estimate the
+  interaction more precisely.
+- **Measurement:** continuous BMI with a spline, a validated activity
+  measure (e.g. accelerometry or the IPAQ), and a continuous or ordinal
+  depression scale such as the PHQ-9.
+- **Confounding:** measure and adjust for the likely confounders, guided by
+  a causal diagram.
+- **Clustering:** if participants were sampled within workplaces, use a
+  mixed-effects (multilevel) logistic model.
+- **Non-linearity:** model years working flexibly (restricted cubic
+  splines) given its borderline curvature.
+- **Reporting:** report within-group effects and absolute risks routinely,
+  as done here (Knol & VanderWeele, 2012).
+
+## Conclusion
+
+In this simulated sample of 400 working adults:
+
+- Physical activity was strongly associated with lower odds of depression,
+  but **only among non-obese adults**
+  (OR `r f2(tab_cond$or[1])` per point vs `r f2(tab_cond$or[2])` among obese
+  adults; interaction p = `r pf(row_of(tab_m2, "phys_activity:obesityobese")$p)`).
+- Obesity was associated with higher odds of depression at average and
+  higher activity levels.
+- Years working showed a small association that was not statistically
+  significant.
+- The interaction model fitted clearly better than the main-effects model,
+  met the assumptions of logistic regression, and its central finding
+  survived every sensitivity analysis.
+- Because the data were simulated, the analysis could be checked against the
+  truth: all true parameters fell inside their confidence intervals, and the
+  diagnostics found the planted unusual cases.
+
+# References {.unnumbered}
+
+::: {style="padding-left: 2em; text-indent: -2em;"}
+Belsley, D. A., Kuh, E., & Welsch, R. E. (1980). *Regression diagnostics: Identifying influential data and sources of collinearity*. Wiley.
+
+Box, G. E. P., & Tidwell, P. W. (1962). Transformation of the independent variables. *Technometrics, 4*(4), 531–550.
+
+Cook, R. D. (1977). Detection of influential observation in linear regression. *Technometrics, 19*(1), 15–18.
+
+Fox, J., & Weisberg, S. (2019). *An R companion to applied regression* (3rd ed.). Sage.
+
+Gelman, A., & Hill, J. (2007). *Data analysis using regression and multilevel/hierarchical models*. Cambridge University Press.
+
+Hosmer, D. W., & Lemeshow, S. (1980). Goodness of fit tests for the multiple logistic regression model. *Communications in Statistics – Theory and Methods, 9*(10), 1043–1069.
+
+Hosmer, D. W., Lemeshow, S., & Sturdivant, R. X. (2013). *Applied logistic regression* (3rd ed.). Wiley.
+
+Iannone, R., Cheng, J., Schloerke, B., Haughton, S., Hughes, E., Lauer, A., François, R., Seo, J., Brevoort, K., & Roy, O. (2026). *gt: Easily create presentation-ready display tables* (R package version 1.4.0). https://CRAN.R-project.org/package=gt
+
+Knol, M. J., & VanderWeele, T. J. (2012). Recommendations for presenting analyses of effect modification and interaction. *International Journal of Epidemiology, 41*(2), 514–520.
+
+Lele, S. R., Keim, J. L., & Solymos, P. (2023). *ResourceSelection: Resource selection (probability) functions for use-availability data* (R package version 0.3-6). https://CRAN.R-project.org/package=ResourceSelection
+
+Luppino, F. S., de Wit, L. M., Bouvy, P. F., Stijnen, T., Cuijpers, P., Penninx, B. W. J. H., & Zitman, F. G. (2010). Overweight, obesity, and depression: A systematic review and meta-analysis of longitudinal studies. *Archives of General Psychiatry, 67*(3), 220–229.
+
+Nagelkerke, N. J. D. (1991). A note on a general definition of the coefficient of determination. *Biometrika, 78*(3), 691–692.
+
+Peduzzi, P., Concato, J., Kemper, E., Holford, T. R., & Feinstein, A. R. (1996). A simulation study of the number of events per variable in logistic regression analysis. *Journal of Clinical Epidemiology, 49*(12), 1373–1379.
+
+Pregibon, D. (1981). Logistic regression diagnostics. *The Annals of Statistics, 9*(4), 705–724.
+
+R Core Team. (2026). *R: A language and environment for statistical computing* (Version 4.6.1). R Foundation for Statistical Computing. https://www.R-project.org/
+
+Robin, X., Turck, N., Hainard, A., Tiberti, N., Lisacek, F., Sanchez, J.-C., & Müller, M. (2011). pROC: An open-source package for R and S+ to analyze and compare ROC curves. *BMC Bioinformatics, 12*, 77.
+
+Schuch, F. B., Vancampfort, D., Firth, J., Rosenbaum, S., Ward, P. B., Silva, E. S., Hallgren, M., Ponce De Leon, A., Dunn, A. L., Deslandes, A. C., Fleck, M. P., Carvalho, A. F., & Stubbs, B. (2018). Physical activity and incident depression: A meta-analysis of prospective cohort studies. *American Journal of Psychiatry, 175*(7), 631–648.
+
+Sjoberg, D. D., Whiting, K., Curry, M., Lavery, J. A., & Larmarange, J. (2021). Reproducible summary tables with the gtsummary package. *The R Journal, 13*(1), 570–580.
+
+Tjur, T. (2009). Coefficients of determination in logistic regression models—A new proposal: The coefficient of discrimination. *The American Statistician, 63*(4), 366–372.
+
+Wickham, H., Averick, M., Bryan, J., Chang, W., McGowan, L. D., François, R., Grolemund, G., Hayes, A., Henry, L., Hester, J., Kuhn, M., Pedersen, T. L., Miller, E., Bache, S. M., Müller, K., Ooms, J., Robinson, D., Seidel, D. P., Spinu, V., … Yutani, H. (2019). Welcome to the tidyverse. *Journal of Open Source Software, 4*(43), 1686.
+
+World Health Organization. (2017). *Depression and other common mental disorders: Global health estimates*. World Health Organization.
+:::
